@@ -77,6 +77,30 @@ func _run() -> void:
 	await wait(0.3)
 	await shot("01a_half_res")
 	get_viewport().scaling_3d_scale = 1.0
+	if OS.get_cmdline_user_args().has("--hand"):
+		var pl: Node3D = Meet.player
+		Meet.owned["fish"] = true
+		Meet.wear("fish")
+		stand(Vector3(0, 0, 12), Vector3(0, 0, 0))
+		await wait(0.5)
+		await shot("hand_back_idle")
+		for k in 4:
+			pl.use_item()
+			await wait(0.2)
+			await shot("hand_back_use%d" % k)
+		for r in Meet.risers:
+			r.global_position = Meet.main.ground(Vector3(-20, 0, -15))
+		pl.toggle_view()
+		await wait(1.6)
+		await shot("hand_front_idle")
+		for k in 4:
+			pl._cooldown = 0.0
+			if k == 0:
+				pl.use_item()
+			await wait(0.2)
+			await shot("hand_front_use%d" % k)
+		get_tree().quit(0)
+		return
 	if OS.get_cmdline_user_args().has("--quick"):
 		get_tree().quit(0)
 		return
