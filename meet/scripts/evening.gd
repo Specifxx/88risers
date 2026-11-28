@@ -745,7 +745,7 @@ func _fish() -> void:
 				Meet.grant(odd)
 				Meet.say("That's not a fish. That's %s. Con: \"Keep it. I've got three.\"" % Meet.ITEMS[odd]["name"].to_lower())
 			else:
-				Meet.pay(4, "A decent bream. The fisherman buys it off you.")
+				Meet.pay(4, "A decent bream. You've already got a fish in your kit, so the fisherman buys this one off you.")
 			Meet.dare("fish")
 		else:
 			Meet.sfx("lose", -8.0)
