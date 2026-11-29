@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Rhodes Open 2027",
   description:
-    "Rhodes Open 2027 · Sunday 4 April 2027 at Rhodes Amphitheatre. Right and left arm, five weight classes each, ten champion cards, $500 cash in the Champion of Champions finals, and the Chalk season's Top Riser presented with the 88 Risers katana. Entries open (preliminary draft).",
+    "Rhodes Open 2027 · Sunday 4 April 2027 at Rhodes Amphitheatre. Right and left arm, five weight classes each, ten champion cards, a sliding competitor pin for every entrant, $500 cash in the Champion of Champions finals, and the Chalk season's Top Riser presented with the 88 Risers katana. Entries open (preliminary draft).",
 };
 
 const TBC = <span className="open-tbc">TBC</span>;
@@ -91,6 +91,24 @@ export default async function RhodesOpenPage() {
                 </ul>
               </div>
 
+              <div className="open-block open-pin">
+                <h2>Every entrant gets a pin</h2>
+                <p className="open-sub">Rhodes Open 2027 competitor</p>
+                <div className="open-pin-art">
+                  <Image
+                    src="/rhodes-open/rhodes-open-2027-pin.webp"
+                    alt="88 Risers Rhodes Open 2027 Competitor sliding pin: gold and black, with two arms locked in a pull that slide along the track"
+                    width={1200}
+                    height={574}
+                    sizes="(max-width: 860px) 100vw, 560px"
+                  />
+                </div>
+                <p>
+                  Everyone who pulls gets the <b>Rhodes Open 2027 Competitor sliding pin</b>: gold and black enamel, with the locked
+                  arms sliding along the track. Win or lose, you were there for the first one.
+                </p>
+              </div>
+
               <div className="open-block open-coc">
                 <h2>Champion of Champions</h2>
                 <p className="open-sub">Open weight · $500 cash</p>
@@ -148,7 +166,7 @@ export default async function RhodesOpenPage() {
                   </tbody>
                 </table>
                 <p className="open-note">
-                  Every entrant receives the limited <b>Rhodes Open 2027 collectible coin</b>, plus a{" "}
+                  Every entrant receives the <b>Rhodes Open 2027 Competitor sliding pin</b> and the limited <b>Rhodes Open 2027 collectible coin</b>, plus a{" "}
                   <Link href="/pullers">Riser ID</Link> if you don&apos;t have one yet. No payment is taken on this page.
                 </p>
               </div>
