@@ -176,7 +176,15 @@ export default async function SupermatchPage() {
             )}
 
             <div className="sm-side">
-              {open ? (
+              {open && m.date_tbd ? (
+                <div className="sm-clock">
+                  <p className="eyebrow">Match date</p>
+                  <p className="sm-when">TBD</p>
+                  <p className="muted" style={{ margin: 0 }}>
+                    Picks stay open until the date is set. We&apos;ll announce it here and on Instagram.
+                  </p>
+                </div>
+              ) : open ? (
                 <div className="sm-clock">
                   <p className="eyebrow">Voting closes</p>
                   <p className="sm-when">

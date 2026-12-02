@@ -1110,7 +1110,11 @@ function Coins({
       </div>
       <div className="field">
         <label>Voting closes <em>Sydney time</em></label>
-        <input name="closes_at" type="datetime-local" defaultValue={m ? toSydneyInput(new Date(m.closes_at)) : ""} required />
+        <input name="closes_at" type="datetime-local" defaultValue={m && !m.date_tbd ? toSydneyInput(new Date(m.closes_at)) : ""} />
+        <label className="check" style={{ marginTop: 6 }}>
+          <input type="checkbox" name="date_tbd" defaultChecked={!!m?.date_tbd} />
+          <span>Date TBD (keep picks open, no closing time shown)</span>
+        </label>
       </div>
       <div className="field">
         <label>Arm</label>

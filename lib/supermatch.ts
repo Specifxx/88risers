@@ -10,6 +10,8 @@ export interface Supermatch {
   a_id: number;
   b_id: number;
   closes_at: string;
+  /** Match date not set yet: voting stays open and no closing time is shown. */
+  date_tbd: boolean;
   reward: number;
   winner_id: number | null;
   settled_at: string | null;
@@ -21,7 +23,7 @@ export interface Supermatch {
   b_pot: number;
 }
 
-const COLS = `m.id, m.slug, m.title, m.blurb, m.arm, m.a_id, m.b_id, m.closes_at, m.reward, m.winner_id, m.settled_at,
+const COLS = `m.id, m.slug, m.title, m.blurb, m.arm, m.a_id, m.b_id, m.closes_at, m.date_tbd, m.reward, m.winner_id, m.settled_at,
   (SELECT count(*)::int FROM predictions p WHERE p.match_id = m.id AND p.pick_id = m.a_id) AS a_votes,
   (SELECT count(*)::int FROM predictions p WHERE p.match_id = m.id AND p.pick_id = m.b_id) AS b_votes,
   (SELECT coalesce(sum(stake), 0)::int FROM predictions p WHERE p.match_id = m.id) AS pot,

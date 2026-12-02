@@ -228,6 +228,8 @@ CREATE TABLE IF NOT EXISTS supermatches (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE supermatches ADD COLUMN IF NOT EXISTS date_tbd boolean NOT NULL DEFAULT false;
+
 CREATE TABLE IF NOT EXISTS predictions (
   match_id    integer NOT NULL REFERENCES supermatches(id) ON DELETE CASCADE,
   account_id  integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
@@ -473,7 +475,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v64";
+const MIGRATION_MARKER = "founders_v65";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -700,6 +702,15 @@ async function migrate(db: Db) {
         ["A custom 88 Risers katana: real, sharp, one of one"],
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('top_prize_katana_v1', now()::text)`);
+    }
+    // Bhavya vs Harry: match date to be decided, so picks stay open (closes_at parked far ahead).
+    const [smTbd] = await tx.query(`SELECT 1 FROM meta WHERE key = 'sm_bhavya_harry_tbd'`);
+    if (!smTbd) {
+      await tx.query(
+        `UPDATE supermatches SET date_tbd = true, closes_at = '2099-12-31T12:00:00Z'
+         WHERE a_id = 4 AND b_id = 1 AND settled_at IS NULL`,
+      );
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('sm_bhavya_harry_tbd', now()::text)`);
     }
     // 6 Dec 2026 table time moves indoors to X-Active Gym, 5-7:30pm, with a group dinner after.
     // Added once, and only if nothing is already scheduled that day. A high id keeps it clear of imported events.
