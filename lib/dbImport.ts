@@ -131,3 +131,92 @@ export async function importFromOldDatabase(): Promise<ImportResult> {
   }
   return result;
 }
+
+export type ImportCheck = {
+  table: string;
+  oldRows: number;
+  liveRows: number;
+  sameIdSameData: number;
+  sameIdDifferent: { id: string; live: string; old: string }[];
+  uniqueClashes: { key: string; value: string; oldId: string; liveId: string }[];
+  notInLive?: boolean;
+};
+
+/**
+ * Read-only dry run of importFromOldDatabase: for each table, which live rows share an id with an
+ * old row but hold different data (the import would overwrite them), and which old rows would hit
+ * a unique value (like a handle or phone) that a different live row already has.
+ */
+export async function checkOldDatabaseImport(): Promise<ImportCheck[]> {
+  const oldUrl = oldDatabaseUrl();
+  const newUrl = liveDatabaseUrl();
+  if (!oldUrl || !newUrl || oldUrl === newUrl) throw new Error("Old and live databases aren't both set.");
+  const src = await connect(oldUrl);
+  const dst = await connect(newUrl);
+  const out: ImportCheck[] = [];
+  const show = (r: Record<string, unknown>) =>
+    Object.entries(r)
+      .filter(([k]) => !["data", "password_hash", "token", "salt"].includes(k))
+      .map(([k, v]) => `${k}=${v instanceof Date ? v.toISOString() : String(v ?? "").slice(0, 40)}`)
+      .join(" ")
+      .slice(0, 300);
+  try {
+    const order = await tablesInOrder(src);
+    const liveTables = new Set(
+      (await dst<{ t: string }[]>`SELECT table_name AS t FROM information_schema.tables WHERE table_schema = 'public'`).map((r) => r.t),
+    );
+    for (const table of order) {
+      if (!liveTables.has(table)) {
+        out.push({ table, oldRows: 0, liveRows: 0, sameIdSameData: 0, sameIdDifferent: [], uniqueClashes: [], notInLive: true });
+        continue;
+      }
+      const srcCols = (await src<{ c: string }[]>`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ${table}`).map((r) => r.c);
+      const dstCols = new Set((await dst<{ c: string }[]>`SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ${table}`).map((r) => r.c));
+      const cols = srcCols.filter((c) => dstCols.has(c) && c !== "data");
+      const pk = (
+        await dst<{ c: string }[]>`
+          SELECT a.attname AS c FROM pg_index i
+          JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+          WHERE i.indrelid = ${`public.${q(table)}`}::regclass AND i.indisprimary`
+      ).map((r) => r.c);
+      const uniques = (
+        await dst<{ cols: string[] }[]>`
+          SELECT array_agg(a.attname::text ORDER BY a.attnum) AS cols FROM pg_index i
+          JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+          WHERE i.indrelid = ${`public.${q(table)}`}::regclass AND i.indisunique AND NOT i.indisprimary
+          GROUP BY i.indexrelid`
+      )
+        .map((r) => r.cols)
+        .filter((u) => u.every((c) => cols.includes(c)));
+      const colList = cols.map(q).join(", ");
+      const oldRows = (await src.unsafe(`SELECT ${colList} FROM public.${q(table)}`)) as Record<string, unknown>[];
+      const liveRows = (await dst.unsafe(`SELECT ${colList} FROM public.${q(table)}`)) as Record<string, unknown>[];
+      const key = (r: Record<string, unknown>, ks: string[]) => ks.map((k) => JSON.stringify(r[k] instanceof Date ? (r[k] as Date).toISOString() : r[k])).join("|");
+      const norm = (r: Record<string, unknown>) =>
+        JSON.stringify(cols.map((c) => (r[c] instanceof Date ? (r[c] as Date).toISOString() : r[c] instanceof Uint8Array ? `bytes${(r[c] as Uint8Array).length}` : r[c])));
+      const check: ImportCheck = { table, oldRows: oldRows.length, liveRows: liveRows.length, sameIdSameData: 0, sameIdDifferent: [], uniqueClashes: [] };
+      if (pk.length) {
+        const live = new Map(liveRows.map((r) => [key(r, pk), r]));
+        for (const o of oldRows) {
+          const l = live.get(key(o, pk));
+          if (!l) continue;
+          if (norm(l) === norm(o)) check.sameIdSameData++;
+          else check.sameIdDifferent.push({ id: key(o, pk), live: show(l), old: show(o) });
+        }
+        for (const u of uniques) {
+          const liveByU = new Map(liveRows.map((r) => [key(r, u), key(r, pk)]));
+          for (const o of oldRows) {
+            if (u.some((c) => o[c] == null)) continue;
+            const liveId = liveByU.get(key(o, u));
+            if (liveId && liveId !== key(o, pk)) check.uniqueClashes.push({ key: u.join("+"), value: key(o, u), oldId: key(o, pk), liveId });
+          }
+        }
+      }
+      out.push(check);
+    }
+  } finally {
+    await src.end({ timeout: 5 }).catch(() => {});
+    await dst.end({ timeout: 5 }).catch(() => {});
+  }
+  return out;
+}
