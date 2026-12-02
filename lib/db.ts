@@ -473,7 +473,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v62";
+const MIGRATION_MARKER = "founders_v63";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -700,6 +700,27 @@ async function migrate(db: Db) {
         ["A custom 88 Risers katana: real, sharp, one of one"],
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('top_prize_katana_v1', now()::text)`);
+    }
+    // 6 Dec 2026 table time moves indoors to X-Active Gym, 5-7:30pm, with a group dinner after.
+    // Added once, and only if nothing is already scheduled that day. A high id keeps it clear of imported events.
+    const [dec6Done] = await tx.query(`SELECT 1 FROM meta WHERE key = 'event_2026_12_06'`);
+    if (!dec6Done) {
+      const [clash] = await tx.query(
+        `SELECT 1 FROM events WHERE (starts_at AT TIME ZONE 'Australia/Sydney')::date = DATE '2026-12-06' OR id = 1206`,
+      );
+      if (!clash)
+        await tx.query(
+          `INSERT INTO events (id, slug, title, kind, starts_at, ends_at, venue, address, description)
+           VALUES (1206, 'table-time-6-december-2026', 'Table Time + Group Dinner', 'training',
+                   '2026-12-06T17:00:00+11:00', '2026-12-06T19:30:00+11:00',
+                   'X-Active Gym', 'Group fitness studio, right next to Rhodes station',
+                   $1)
+           ON CONFLICT DO NOTHING`,
+          [
+            "This month's table time is indoors at X-Active Gym's group fitness studio, right next to Rhodes station. Pulls, technique and good company from 5 to 7:30pm.\n\nGroup dinner after. All welcome, whether you pulled or just came to watch.",
+          ],
+        );
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('event_2026_12_06', now()::text)`);
     }
     // Harry's 2025 Australian Nationals 70kg left arm win, featured on his profile.
     await tx.query(

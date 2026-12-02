@@ -466,8 +466,14 @@ export default async function Home() {
                     <dd>Comfy clothes, water, a mate</dd>
                   </div>
                 </dl>
+                {next.href && next.description ? (
+                  <p className="muted" style={{ margin: "0 0 16px" }}>
+                    {next.description.split(/\n{2,}/).join(" ")}{" "}
+                    <Link href={next.href}>Details →</Link>
+                  </p>
+                ) : null}
                 <div className="btn-row">
-                  <a className="btn btn-gold btn-sm" href={SITE.training.mapsUrl} target="_blank" rel="noreferrer">
+                  <a className="btn btn-gold btn-sm" href={next.mapsUrl} target="_blank" rel="noreferrer">
                     <Pin /> Directions
                   </a>
                   <a className="btn btn-sm" href={`/api/calendar?start=${next.start.toISOString()}`}>

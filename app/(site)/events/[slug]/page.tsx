@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Calendar, Pin } from "@/components/Icons";
 import { VideoToggle } from "@/components/VideoToggle";
-import { KIND_LABEL } from "@/lib/calendar";
+import { KIND_LABEL, eventMapsUrl } from "@/lib/calendar";
 import { getEventBySlug, getEventMatches } from "@/lib/data";
 import { fmtDay, fmtTime } from "@/lib/schedule";
 import { SITE, formatId } from "@/lib/site";
@@ -30,9 +30,7 @@ export default async function EventPage({ params }: PageProps<"/events/[slug]">)
   const start = new Date(e.starts_at);
   const end = e.ends_at ? new Date(e.ends_at) : null;
   const upcoming = (end ?? new Date(start.getTime() + 4 * 3600_000)) > new Date();
-  const mapUrl = e.address
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.address)}`
-    : SITE.training.mapsUrl;
+  const mapUrl = eventMapsUrl(e);
 
   return (
     <>

@@ -12,6 +12,7 @@ export interface CalendarItem {
   venue: string;
   description: string | null;
   href: string | null;
+  mapsUrl: string;
   cancelled: boolean;
 }
 
@@ -24,8 +25,16 @@ const fromEvent = (e: ClubEvent): CalendarItem => ({
   venue: e.venue || SITE.training.venue,
   description: e.description,
   href: `/events/${e.slug}`,
+  mapsUrl: eventMapsUrl(e),
   cancelled: e.cancelled,
 });
+
+/** Directions for an event: its venue and address if it has them, otherwise the usual meet spot. */
+export function eventMapsUrl(e: Pick<ClubEvent, "venue" | "address">) {
+  const place = e.venue || e.address;
+  const q = place ? `${place}, ${SITE.training.suburb}` : "";
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : SITE.training.mapsUrl;
+}
 
 /**
  * Upcoming events published by admins, plus the recurring first-Sunday table
@@ -46,6 +55,7 @@ export async function upcomingCalendar(trainingCount = 3): Promise<CalendarItem[
       venue: SITE.training.venue,
       description: "Monthly meet: pulls, technique and good company. Energy drinks and snacks on us.",
       href: null,
+      mapsUrl: SITE.training.mapsUrl,
       cancelled: false,
     }));
   return [...events, ...sessions].sort((a, b) => a.start.getTime() - b.start.getTime());
