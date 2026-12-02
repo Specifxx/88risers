@@ -87,6 +87,30 @@ export async function importFromOldDatabase(): Promise<ImportResult> {
       ).map((r) => r.c);
 
       const colList = cols.map(q).join(", ");
+      // A live row holding the same unique value (e.g. a Chalk award's ref) under a different id is a
+      // duplicate of an old row: clear it so the old row takes its place instead of failing the import.
+      if (pk.length) {
+        const uniques = (
+          await dst<{ cols: string[] }[]>`
+            SELECT array_agg(a.attname::text ORDER BY a.attnum) AS cols FROM pg_index i
+            JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+            WHERE i.indrelid = ${`public.${q(table)}`}::regclass AND i.indisunique AND NOT i.indisprimary
+            GROUP BY i.indexrelid`
+        )
+          .map((r) => r.cols)
+          .filter((u) => u.every((c) => cols.includes(c)));
+        for (const u of uniques) {
+          const keyCols = [...new Set([...u, ...pk])];
+          const oldKeys = (await src.unsafe(`SELECT ${keyCols.map(q).join(", ")} FROM public.${q(table)}`)) as Record<string, unknown>[];
+          for (const o of oldKeys) {
+            if (u.some((c) => o[c] == null)) continue;
+            const params = [...u.map((c) => o[c]), ...pk.map((c) => o[c])];
+            const sameU = u.map((c, i) => `${q(c)} = $${i + 1}`).join(" AND ");
+            const otherPk = pk.map((c, i) => `${q(c)} IS DISTINCT FROM $${u.length + i + 1}`).join(" OR ");
+            await dst.unsafe(`DELETE FROM public.${q(table)} WHERE ${sameU} AND (${otherPk})`, params as never[]);
+          }
+        }
+      }
       const nonPk = cols.filter((c) => !pk.includes(c));
       const conflict = pk.length
         ? nonPk.length
