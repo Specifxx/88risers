@@ -79,6 +79,7 @@ export interface Registration {
   puller_id: number | null;
   requested_id: number | null;
   coin_paid_at: Date | null;
+  coin_token: string;
   with_friend: boolean;
   friend_name: string | null;
   created_at: Date;
@@ -302,7 +303,7 @@ export async function listRegistrations() {
   const d = await db();
   try {
     return await d.query<Registration>(
-      `SELECT id, name, phone, instagram, photo_id::text AS photo_id, sms_consent, status, notes, puller_id, requested_id, coin_paid_at, with_friend, friend_name, created_at
+      `SELECT id, name, phone, instagram, photo_id::text AS photo_id, sms_consent, status, notes, puller_id, requested_id, coin_paid_at, coin_token, with_friend, friend_name, created_at
        FROM registrations ORDER BY created_at DESC`,
     );
   } catch (err) {
@@ -311,7 +312,7 @@ export async function listRegistrations() {
     if ((err as { code?: string })?.code !== "42703") throw err;
     return d.query<Registration>(
       `SELECT id, name, phone, instagram, photo_id::text AS photo_id, sms_consent, status, notes, puller_id,
-              NULL::integer AS requested_id, NULL::timestamptz AS coin_paid_at, false AS with_friend, NULL::text AS friend_name, created_at
+              NULL::integer AS requested_id, NULL::timestamptz AS coin_paid_at, ''::text AS coin_token, false AS with_friend, NULL::text AS friend_name, created_at
        FROM registrations ORDER BY created_at DESC`,
     );
   }

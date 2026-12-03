@@ -71,8 +71,15 @@ export function JoinForm({ nextId, unavailable = [] }: { nextId: number; unavail
           </p>
           {state.requested ? (
             <p className="pick-confirm">
-              <b>#{pad(state.requested)} is held for you.</b> Bring a $2 gold coin donation to your first meet and it&apos;s
-              yours.
+              <b>#{pad(state.requested)} is held for you.</b>{" "}
+              {state.payPath ? (
+                <>
+                  Pay the $2 gold coin <a href={state.payPath}>online now with PayPal or card</a>, or bring a gold coin to
+                  your first meet, and it&apos;s yours.
+                </>
+              ) : (
+                <>It&apos;s paid for and yours.</>
+              )}
             </p>
           ) : null}
           <a className="ig-card account-card" href="/account?next=/chalk">
@@ -231,7 +238,7 @@ export function JoinForm({ nextId, unavailable = [] }: { nextId: number; unavail
               <p className="field-error">{err.message}</p>
             ) : (
               <p className="field-hint">
-                We hold it for you; drop a $2 gold coin in the club tin at your first meet. Otherwise you get the next
+                We hold it for you; pay the $2 online after you register, or drop a gold coin in the club tin at your first meet. Otherwise you get the next
                 number, #{pad(nextId)}. #001–#008 are the founders and #088 is reserved.
               </p>
             )}

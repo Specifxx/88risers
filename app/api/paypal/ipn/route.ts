@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { getShopOrder, markShopOrderPaid } from "@/lib/shopOrders";
+import { markCoinPaidOnline } from "@/lib/riserCoin";
 import { paypalReceivers } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,13 @@ export async function POST(req: Request) {
     }
     if (f.get("custom") && f.get("custom") !== o.token) return ok;
     await markShopOrderPaid(o.id, { txn, payer });
+    return ok;
+  }
+
+  // Riser number gold coin ($2), paid online: 88R-<registration id>-<suffix>
+  const coin = /^88R-(\d+)-/.exec(ref);
+  if (coin) {
+    await markCoinPaidOnline(Number(coin[1]), f.get("custom"), gross, txn);
     return ok;
   }
 

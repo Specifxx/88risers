@@ -328,6 +328,9 @@ function Registrations({
                         <>
                           <span className="pill red">$2 owing</span>
                           <button className="btn btn-sm btn-ghost">Mark paid</button>
+                          <a href={`/join/coin?r=${r.id}&t=${r.coin_token}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost" title="Text this link to them so they can pay online">
+                            Pay link
+                          </a>
                         </>
                       )}
                     </form>

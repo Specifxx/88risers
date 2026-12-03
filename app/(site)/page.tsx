@@ -279,7 +279,7 @@ export default async function Home() {
               </span>
               <span className="lg-note">
                 Want a particular number from #009–#087? Reserve it for a $2 gold coin donation when you{" "}
-                <Link href="#join">register</Link>.
+                <Link href="#join">register</Link>. Already reserved one? <Link href="/join/coin">Pay your $2 online</Link>.
               </span>
             </p>
           </div>

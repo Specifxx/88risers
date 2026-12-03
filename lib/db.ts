@@ -305,6 +305,8 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS invited_by integer REFERENCES acco
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS requested_id integer;
 -- When an organiser ticked off that $2 as received (null = still owing).
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS coin_paid_at timestamptz;
+-- Secret for the online $2 pay link (/join/coin). Volatile default, so each existing row gets its own.
+ALTER TABLE registrations ADD COLUMN IF NOT EXISTS coin_token text NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text);
 -- Entries for open tournaments (Rhodes Open 2027 first). One per phone per comp; no payment taken.
 CREATE TABLE IF NOT EXISTS comp_entries (
   id            serial PRIMARY KEY,
@@ -475,7 +477,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v65";
+const MIGRATION_MARKER = "founders_v66";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [

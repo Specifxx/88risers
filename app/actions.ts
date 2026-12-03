@@ -11,7 +11,7 @@ import { deletePhotoIfUnused } from "@/lib/storage";
 export type JoinState =
   | { status: "idle" }
   | { status: "error"; message: string; field?: "name" | "phone" | "photo" | "consent" | "requested_id" }
-  | { status: "ok"; name: string; updated: boolean; requested: number | null };
+  | { status: "ok"; name: string; updated: boolean; requested: number | null; payPath?: string };
 
 export async function register(_prev: JoinState, form: FormData): Promise<JoinState> {
   // Honeypot: real people never see or fill this field.
@@ -57,7 +57,7 @@ export async function register(_prev: JoinState, form: FormData): Promise<JoinSt
       }
 
       const [prev] = await tx.query<{ photo_id: string | null }>(`SELECT photo_id::text AS photo_id FROM registrations WHERE phone = $1`, [phone]);
-      const [row] = await tx.query<{ inserted: boolean }>(
+      const [row] = await tx.query<{ inserted: boolean; id: number; coin_token: string; coin_paid_at: Date | null; requested_id: number | null }>(
         `INSERT INTO registrations (name, phone, instagram, photo_id, sms_consent, requested_id, with_friend, friend_name)
          VALUES ($1, $2, $3, $4, true, $5, $6, $7)
          ON CONFLICT (phone) DO UPDATE SET
@@ -69,12 +69,14 @@ export async function register(_prev: JoinState, form: FormData): Promise<JoinSt
            photo_id = EXCLUDED.photo_id,
            sms_consent = true,
            updated_at = now()
-         RETURNING (xmax = 0) AS inserted`,
+         RETURNING (xmax = 0) AS inserted, id, coin_token, coin_paid_at, requested_id`,
         [name, phone, instagram, photo.id, requested, withFriend, friendName],
       );
       // Registering again replaces the photo; drop the old one unless a Riser profile uses it.
       if (prev?.photo_id) await deletePhotoIfUnused(tx, prev.photo_id);
-      return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, requested } as const;
+      const held = row.requested_id ?? requested;
+      const payPath = held && !row.coin_paid_at ? `/join/coin?r=${row.id}&t=${row.coin_token}` : undefined;
+      return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, requested: held, payPath } as const;
     });
   } catch (err) {
     console.error("register failed", err);
