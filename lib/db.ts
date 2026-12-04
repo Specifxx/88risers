@@ -742,7 +742,7 @@ async function migrate(db: Db) {
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('event_2026_12_06_8pm', now()::text)`);
     }
-    // 6 Dec 2026 table time moves indoors to X-Active Gym, 5-7:30pm, with a group dinner after.
+    // 6 Dec 2026 table time moves indoors to X-Active Gym, 5-8pm, with a group dinner after.
     // Added once, and only if nothing is already scheduled that day. A high id keeps it clear of imported events.
     const [dec6Done] = await tx.query(`SELECT 1 FROM meta WHERE key = 'event_2026_12_06'`);
     if (!dec6Done) {
@@ -753,12 +753,12 @@ async function migrate(db: Db) {
         await tx.query(
           `INSERT INTO events (id, slug, title, kind, starts_at, ends_at, venue, address, description)
            VALUES (1206, 'table-time-6-december-2026', 'Table Time + Group Dinner', 'training',
-                   '2026-12-06T17:00:00+11:00', '2026-12-06T19:30:00+11:00',
+                   '2026-12-06T17:00:00+11:00', '2026-12-06T20:00:00+11:00',
                    'X-Active Gym', 'Group fitness studio, right next to Rhodes station',
                    $1)
            ON CONFLICT DO NOTHING`,
           [
-            "This month's table time is indoors at X-Active Gym's group fitness studio, right next to Rhodes station. Pulls, technique and good company from 5 to 7:30pm.\n\nGroup dinner after. All welcome, whether you pulled or just came to watch.",
+            "This month's table time is indoors at X-Active Gym's group fitness studio, right next to Rhodes station. Pulls, technique and good company from 5 to 8pm.\n\nGroup dinner after. All welcome, whether you pulled or just came to watch.",
           ],
         );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('event_2026_12_06', now()::text)`);
