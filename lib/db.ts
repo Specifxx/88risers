@@ -495,7 +495,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v67";
+const MIGRATION_MARKER = "founders_v68";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -731,6 +731,16 @@ async function migrate(db: Db) {
          WHERE a_id = 4 AND b_id = 1 AND settled_at IS NULL`,
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('sm_bhavya_harry_tbd', now()::text)`);
+    }
+    // 6 Dec 2026 meet runs 5-8pm (was 5-7:30pm).
+    const [dec6Eight] = await tx.query(`SELECT 1 FROM meta WHERE key = 'event_2026_12_06_8pm'`);
+    if (!dec6Eight) {
+      await tx.query(
+        `UPDATE events SET ends_at = '2026-12-06T20:00:00+11:00',
+                description = replace(description, 'from 5 to 7:30pm', 'from 5 to 8pm')
+         WHERE starts_at = '2026-12-06T17:00:00+11:00' AND venue = 'X-Active Gym'`,
+      );
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('event_2026_12_06_8pm', now()::text)`);
     }
     // 6 Dec 2026 table time moves indoors to X-Active Gym, 5-7:30pm, with a group dinner after.
     // Added once, and only if nothing is already scheduled that day. A high id keeps it clear of imported events.
