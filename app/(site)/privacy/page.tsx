@@ -17,6 +17,7 @@ const SECTIONS: { id: string; title: string; points: React.ReactNode[] }[] = [
       "Registering as a Riser: your name, mobile, Instagram (optional), a photo, and the Riser number you ask for.",
       "A website account: your handle, display name and a securely hashed password (we can't see your password).",
       "Shop orders and 88 Moments bookings: your name, email, mobile, delivery address, what you ordered, and your PayPal transaction ID. Card details go to PayPal only.",
+      "Liability waiver: your name, mobile, date of birth, emergency contact, any injuries or medical conditions you tell us about, a parent or guardian's name if you're under 18, and your signature. Only the club organisers can see these, and we use them for safety at meets and as a record that you agreed to the waiver.",
       "Affiliates: your name, code, email, mobile, how you're paid (PayPal email, or bank account name, BSB and account number), and the sales made with your code.",
       "Events: entries (arm, weight class, Riser ID), check-ins, results and match videos.",
       "Training log: the notes you write in your log.",

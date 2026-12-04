@@ -9673,3 +9673,23 @@ b.gold {
 .check a {
   color: var(--gold-hi);
 }
+
+/* ─────────── Liability waiver ─────────── */
+.waiver-text { margin: 26px 0 22px; line-height: 1.6; }
+.waiver-text ol { padding-left: 22px; margin: 0 0 14px; }
+.waiver-text li { margin-bottom: 10px; }
+.waiver-warn { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--red, #e03a3a); margin-top: 0; }
+.waiver-caps { text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; }
+.waiver-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .waiver-row { grid-template-columns: 1fr; gap: 0; } }
+.waiver-form .check { margin: 10px 0; }
+.sig-wrap { position: relative; }
+.sig-pad { display: block; width: 100%; height: 180px; background: #fff; border-radius: 12px; touch-action: none; cursor: crosshair; }
+.sig-hint { position: absolute; left: 16px; bottom: 14px; color: #999; pointer-events: none; font-size: 14px; border-top: 1px dashed #bbb; padding-top: 4px; width: 60%; }
+.sig-clear { position: absolute; top: 8px; right: 8px; background: rgba(0, 0, 0, 0.06); color: #333; }
+.waiver-done .waiver-done-name { font-size: 22px; font-weight: 800; margin-bottom: 0; }
+.waiver-qr { text-align: center; min-height: 90vh; }
+.waiver-qr .display { font-size: clamp(36px, 7vw, 72px); }
+.waiver-qr-code { width: min(78vw, 440px); margin: 28px auto 14px; background: #fff; padding: 14px; border-radius: 18px; }
+.waiver-qr-code svg { display: block; width: 100%; height: auto; }
+.waiver-qr-url { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 6px; }

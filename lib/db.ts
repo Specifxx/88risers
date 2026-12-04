@@ -307,6 +307,24 @@ ALTER TABLE registrations ADD COLUMN IF NOT EXISTS requested_id integer;
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS coin_paid_at timestamptz;
 -- Secret for the online $2 pay link (/join/coin). Volatile default, so each existing row gets its own.
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS coin_token text NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text);
+-- Signed liability waivers (/waiver). One row per mobile per waiver version; signing again updates it.
+CREATE TABLE IF NOT EXISTS waivers (
+  id               serial PRIMARY KEY,
+  version          text NOT NULL,
+  name             text NOT NULL,
+  phone            text NOT NULL,
+  dob              date NOT NULL,
+  emergency_name   text NOT NULL,
+  emergency_phone  text NOT NULL,
+  medical          text,
+  guardian_name    text,
+  signature        text NOT NULL,
+  ip               text,
+  user_agent       text,
+  signed_at        timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (phone, version)
+);
+
 -- Entries for open tournaments (Rhodes Open 2027 first). One per phone per comp; no payment taken.
 CREATE TABLE IF NOT EXISTS comp_entries (
   id            serial PRIMARY KEY,
@@ -477,7 +495,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v66";
+const MIGRATION_MARKER = "founders_v67";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [

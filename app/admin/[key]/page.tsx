@@ -1,4 +1,5 @@
 import { fmtOdds, oddsOf, payoutAt } from "@/lib/odds";
+import { ageOn } from "@/lib/waiver";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, unstable_rethrow } from "next/navigation";
@@ -99,6 +100,7 @@ const TABS = [
   ["logs", "Training logs"],
   ["open", "Rhodes Open"],
   ["moments", "88 Moments"],
+  ["waivers", "Waivers"],
   ["storage", "Database"],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -220,7 +222,10 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
           </div>
         ) : null}
 
-        {tab === "registrations" ? <Registrations regs={regs} k={k} base={base} filter={filter} nextId={stats.next_id} /> : null}
+        {tab === "registrations" ? (
+          <Registrations regs={regs} k={k} base={base} filter={filter} nextId={stats.next_id} waived={await safe("Waivers", signedWaiverPhones(), new Set<string>())} />
+        ) : null}
+        {tab === "waivers" ? await guarded("Waivers", () => Waivers({ q: typeof sp.q === "string" ? sp.q : "", base })) : null}
         {tab === "pullers" ? <Pullers pullers={pullers} accts={accts} results={results} k={k} nextId={stats.next_id} /> : null}
         {tab === "matches" ? <Matches matches={matches} pullers={pullers} events={events} k={k} /> : null}
         {tab === "events" ? <Events events={events} k={k} /> : null}
@@ -250,12 +255,14 @@ function Registrations({
   base,
   filter,
   nextId,
+  waived,
 }: {
   regs: Awaited<ReturnType<typeof listRegistrations>>;
   k: string;
   base: string;
   filter: string;
   nextId: number;
+  waived: Set<string>;
 }) {
   const shown = regs.filter((r) => (filter === "all" ? true : filter === "active" ? r.status !== "archived" : r.status === filter));
   const textable = regs.filter((r) => r.sms_consent && r.status !== "archived");
@@ -315,6 +322,11 @@ function Registrations({
                   <span className={`pill ${r.status === "new" ? "red" : r.status === "puller" ? "" : "dim"}`}>
                     {r.status === "puller" ? `Riser ${formatId(r.puller_id!)}` : r.status}
                   </span>
+                  {waived.has(r.phone) ? (
+                    <span className="pill paid-pill" style={{ cursor: "default" }}>Waiver ✓</span>
+                  ) : (
+                    <span className="pill" title="No waiver signed yet: send them to 88risers.com/waiver">No waiver</span>
+                  )}
                   {r.with_friend ? <span className="pill">With a friend{r.friend_name ? `: ${r.friend_name}` : ""}</span> : null}
                   {r.requested_id && r.status !== "puller" ? <span className="pill gold-pill">Wants {formatId(r.requested_id)}</span> : null}
                   {r.requested_id ? (
@@ -1748,6 +1760,100 @@ type MomentOrder = {
   items: string[]; shirt_size: string | null; total: number; riser_id: number | null; delivery: string; notes: string | null; status: string; created_at: Date;
 };
 const MO_STATUS: Record<string, string> = { new: "Awaiting deposit", deposit: "Deposit paid", preview: "Preview sent", paid: "Paid in full", delivered: "Delivered" };
+
+async function signedWaiverPhones() {
+  const db = await getDb();
+  const rows = await db.query<{ phone: string }>(`SELECT DISTINCT phone FROM waivers`);
+  return new Set(rows.map((r) => r.phone));
+}
+
+/** Signed liability waivers, newest first, with the drawn signature. */
+async function Waivers({ q, base }: { q: string; base: string }) {
+  const db = await getDb();
+  const like = `%${q.trim()}%`;
+  const rows = await db.query<{
+    id: number; version: string; name: string; phone: string; dob: string; emergency_name: string; emergency_phone: string;
+    medical: string | null; guardian_name: string | null; signature: string; signed_at: Date;
+  }>(
+    `SELECT id, version, name, phone, to_char(dob, 'YYYY-MM-DD') AS dob, emergency_name, emergency_phone, medical, guardian_name, signature, signed_at
+     FROM waivers WHERE $1 = '%%' OR name ILIKE $1 OR phone ILIKE $1 ORDER BY signed_at DESC LIMIT 300`,
+    [like],
+  );
+  const age = (dob: string) => ageOn(dob);
+  return (
+    <>
+      <div className="panel">
+        <h2 className="panel-title">
+          Waivers <small>{rows.length} SIGNED{q ? ` · “${q}”` : ""}</small>
+        </h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          People sign at <Link href="/waiver" target="_blank">/waiver ↗</Link>. At the table, open{" "}
+          <Link href="/waiver/qr" target="_blank">/waiver/qr ↗</Link> on your phone or print it, and let them scan. Under-18s are
+          signed by a parent or guardian.
+        </p>
+        <form method="get" action={base} style={{ display: "flex", gap: 8 }}>
+          <input type="hidden" name="tab" value="waivers" />
+          <input name="q" className="input" placeholder="Search name or phone" defaultValue={q} style={{ maxWidth: 260 }} />
+          <button className="btn btn-sm btn-ghost">Search</button>
+        </form>
+      </div>
+      {rows.length === 0 ? (
+        <div className="panel empty">
+          <b>No waivers yet</b>
+          Show the QR code at the next meet.
+        </div>
+      ) : (
+        <div className="panel" style={{ overflowX: "auto" }}>
+          <table className="sm-backers">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Emergency contact</th>
+                <th>Medical</th>
+                <th>Signature</th>
+                <th>Signed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((w) => (
+                <tr key={w.id}>
+                  <td>
+                    <b>{w.name}</b>
+                    <br />
+                    <a href={`tel:${w.phone}`}>{prettyPhone(w.phone)}</a>
+                    {w.guardian_name ? (
+                      <>
+                        <br />
+                        <span className="pill gold-pill">Guardian: {w.guardian_name}</span>
+                      </>
+                    ) : null}
+                  </td>
+                  <td>{age(w.dob)}</td>
+                  <td>
+                    {w.emergency_name}
+                    <br />
+                    <a href={`tel:${w.emergency_phone}`}>{prettyPhone(w.emergency_phone)}</a>
+                  </td>
+                  <td style={{ maxWidth: 220 }}>{w.medical ?? <span className="muted">—</span>}</td>
+                  <td>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={w.signature} alt={`Signature of ${w.name}`} style={{ width: 160, height: "auto", background: "#fff", borderRadius: 6 }} />
+                  </td>
+                  <td>
+                    {fmtWhen(new Date(w.signed_at))}
+                    <br />
+                    <span className="muted">v{w.version}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
 
 async function Moments({ k }: { k: string }) {
   const db = await getDb();

@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.9",
+    "@types/qrcode": "^1.5.5",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.9.0",
     "next": "^16.4.6",
     "nodemailer": "^10.1.7",
     "postgres": "^3.4.9",
+    "qrcode": "^1.5.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1"
