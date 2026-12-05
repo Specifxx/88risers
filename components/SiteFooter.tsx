@@ -27,6 +27,7 @@ export function SiteFooter() {
               <li><Link href="/support">Donate</Link></li>
               <li><Link href="/app">Get the app</Link></li>
               <li><Link href="/log">Training log</Link></li>
+              <li><Link href="/sponsors">Club sponsors</Link></li>
               <li><Link href="/support#sponsor">Become a sponsor</Link></li>
             </ul>
           </div>
@@ -57,14 +58,23 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="footer-sponsors">
-          <h4>Club sponsor</h4>
-          <div className="footer-sponsor">
+          <h4>
+            <Link href="/sponsors">Club sponsors</Link>
+          </h4>
+          <Link href="/sponsors" className="footer-sponsor">
             <Image src="/sponsors/supp-station.webp" alt="Supp Station" width={393} height={156} />
             <span>
               <b>Supp Station</b>
               <small>Supplements · Proud sponsor of 88 Risers</small>
             </span>
-          </div>
+          </Link>
+          <Link href="/sponsors" className="footer-sponsor">
+            <Image src="/sponsors/bodyfocus.webp" alt="BodyFocus Physiotherapy" width={1120} height={594} />
+            <span>
+              <b>BodyFocus</b>
+              <small>Free physio assessment for members</small>
+            </span>
+          </Link>
           <Link href="/support" className="footer-support">
             Back the club: donate or become a sponsor <span>→</span>
           </Link>

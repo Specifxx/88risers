@@ -9693,3 +9693,17 @@ b.gold {
 .waiver-qr-code { width: min(78vw, 440px); margin: 28px auto 14px; background: #fff; padding: 14px; border-radius: 18px; }
 .waiver-qr-code svg { display: block; width: 100%; height: auto; }
 .waiver-qr-url { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 6px; }
+
+/* ─────────── Club sponsors page ─────────── */
+.sponsor-list { display: grid; gap: 22px; max-width: 920px; }
+.sponsor-card { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; padding: 26px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255, 255, 255, 0.02); }
+.sponsor-logo { background: #000; border-radius: 16px; padding: 18px; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; }
+.sponsor-logo img { width: 100%; height: 100%; object-fit: contain; }
+.sponsor-body h2 { font: 900 34px/1 var(--f-display); text-transform: uppercase; margin: 6px 0 10px; color: var(--bone); }
+.sponsor-perk { display: inline-block; font-weight: 700; color: var(--gold, #d9b56c); border: 1px solid rgba(217, 181, 108, 0.45); border-radius: 999px; padding: 6px 14px; margin: 0 0 12px; }
+.sponsor-body .btn { margin-top: 6px; }
+.sponsor-join { margin-top: 10px; }
+.footer-sponsor { text-decoration: none; }
+@media (max-width: 640px) { .sponsor-card { grid-template-columns: 1fr; gap: 18px; } }
+.footer-sponsors h4 a { color: inherit; text-decoration: none; }
+.footer-sponsor img[src*="bodyfocus"] { width: 110px; border-radius: 8px; }
