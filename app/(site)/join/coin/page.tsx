@@ -22,7 +22,6 @@ export default async function CoinPage({ searchParams }: { searchParams: Promise
   const r = await coinRegByToken(Number(sp.r), typeof sp.t === "string" ? sp.t : "");
   const err = typeof sp.err === "string" ? ERRORS[sp.err] : undefined;
   const justPaid = sp.paid === "1";
-  const first = r?.name.split(" ")[0];
 
   return (
     <section className="page-hero" style={{ minHeight: "70vh" }}>
@@ -60,7 +59,7 @@ export default async function CoinPage({ searchParams }: { searchParams: Promise
               {formatId(r.requested_id)} is <span className="gold-text">yours.</span>
             </h1>
             <p className="lede">
-              Thanks {first}, your ${COIN_AMOUNT} is paid. Pull at a meet and you&apos;ll go into the Riser Database as{" "}
+              Thanks, your ${COIN_AMOUNT} is paid. Pull at a meet and you&apos;ll go into the Riser Database as{" "}
               {formatId(r.requested_id)}.
             </p>
             <p style={{ marginTop: 20 }}>
@@ -85,7 +84,7 @@ export default async function CoinPage({ searchParams }: { searchParams: Promise
             <p className="lede">
               {justPaid
                 ? "PayPal is confirming your payment. That usually takes a few seconds: refresh this page."
-                : `Hi ${first}. Pay the $${COIN_AMOUNT} gold coin now and Riser ${formatId(r.requested_id)} is locked in for you.`}
+                : `Pay the $${COIN_AMOUNT} gold coin now and Riser ${formatId(r.requested_id)} is locked in for you.`}
             </p>
             {justPaid ? (
               <p style={{ marginTop: 20 }}>
