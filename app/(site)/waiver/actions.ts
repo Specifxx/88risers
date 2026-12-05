@@ -46,6 +46,10 @@ export async function signWaiver(_prev: WaiverState, form: FormData): Promise<Wa
     const [row] = await db.query<{ signed_at: Date }>(
       `INSERT INTO waivers (version, name, phone, dob, emergency_name, emergency_phone, medical, guardian_name, signature, ip, user_agent)
        VALUES ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11)
+       ON CONFLICT (phone, version) DO UPDATE SET
+         name = EXCLUDED.name, dob = EXCLUDED.dob, emergency_name = EXCLUDED.emergency_name,
+         emergency_phone = EXCLUDED.emergency_phone, medical = EXCLUDED.medical, guardian_name = EXCLUDED.guardian_name,
+         signature = EXCLUDED.signature, ip = EXCLUDED.ip, user_agent = EXCLUDED.user_agent, signed_at = now()
        RETURNING signed_at`,
       [WAIVER_VERSION, name, phone, dob, emergencyName, emergencyPhone, medical, minor ? guardian : null, signature, ip, ua],
     );

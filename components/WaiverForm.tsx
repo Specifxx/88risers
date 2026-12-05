@@ -125,7 +125,7 @@ export function WaiverForm() {
   }
 
   return (
-    <form onSubmit={submit} className="form-card waiver-form" noValidate>
+    <form method="post" onSubmit={submit} className="form-card waiver-form" noValidate>
       <div className="hp" aria-hidden>
         <label>
           Company <input name="company" type="text" tabIndex={-1} autoComplete="off" />
