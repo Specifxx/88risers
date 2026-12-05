@@ -9707,3 +9707,6 @@ b.gold {
 @media (max-width: 640px) { .sponsor-card { grid-template-columns: 1fr; gap: 18px; } }
 .footer-sponsors h4 a { color: inherit; text-decoration: none; }
 .footer-sponsor img[src*="bodyfocus"] { width: 110px; border-radius: 8px; }
+.sponsor-logo.light { background: #c9b9a9; padding: 0; overflow: hidden; }
+.sponsor-logo.light img { object-fit: contain; }
+.footer-sponsor img[src*="hoon-sik-dang"] { width: 64px; border-radius: 8px; }

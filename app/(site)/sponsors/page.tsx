@@ -16,7 +16,9 @@ type Sponsor = {
   w: number;
   h: number;
   what: string;
-  perk: string;
+  perk?: string;
+  /** Logo panel background: logos on a light background get "light". */
+  light?: boolean;
   detail: string;
   cta?: { href: string; label: string };
 };
@@ -41,6 +43,15 @@ const SPONSORS: Sponsor[] = [
     perk: "Energy drinks & snacks at meets",
     detail: "Supp Station keeps the energy drinks and snacks flowing at our meets, and presents 88RisersTV.",
   },
+  {
+    name: "Hoon Sik Dang",
+    logo: "/sponsors/hoon-sik-dang.webp",
+    w: 372,
+    h: 372,
+    light: true,
+    what: "Korean restaurant",
+    detail: "Korean restaurant and proud supporter of 88 Risers. Come hungry after a meet.",
+  },
 ];
 
 export default function SponsorsPage() {
@@ -61,13 +72,13 @@ export default function SponsorsPage() {
         <div className="wrap sponsor-list">
           {SPONSORS.map((s) => (
             <article key={s.name} className="sponsor-card">
-              <div className="sponsor-logo">
+              <div className={`sponsor-logo${s.light ? " light" : ""}`}>
                 <Image src={s.logo} alt={s.name} width={s.w} height={s.h} />
               </div>
               <div className="sponsor-body">
                 <p className="eyebrow">{s.what}</p>
                 <h2>{s.name}</h2>
-                <p className="sponsor-perk">{s.perk}</p>
+                {s.perk ? <p className="sponsor-perk">{s.perk}</p> : null}
                 <p className="muted">{s.detail}</p>
                 {s.cta ? (
                   <a className="btn btn-primary" href={s.cta.href} target="_blank" rel="noreferrer">

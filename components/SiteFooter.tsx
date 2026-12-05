@@ -75,6 +75,13 @@ export function SiteFooter() {
               <small>Free physio assessment for members</small>
             </span>
           </Link>
+          <Link href="/sponsors" className="footer-sponsor">
+            <Image src="/sponsors/hoon-sik-dang.webp" alt="Hoon Sik Dang" width={372} height={372} />
+            <span>
+              <b>Hoon Sik Dang</b>
+              <small>Korean restaurant</small>
+            </span>
+          </Link>
           <Link href="/support" className="footer-support">
             Back the club: donate or become a sponsor <span>→</span>
           </Link>
