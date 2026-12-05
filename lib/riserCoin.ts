@@ -12,14 +12,13 @@ export const COIN_AMOUNT = 2;
 
 export type CoinReg = {
   id: number;
-  name: string;
   requested_id: number;
   coin_paid_at: Date | null;
   coin_token: string;
-  puller_id: number | null;
 };
 
-const COLS = `id, name, requested_id, coin_paid_at, coin_token, puller_id`;
+// Don't select the name. Anyone who knows a mobile number can open the pay page for it.
+const COLS = `id, requested_id, coin_paid_at, coin_token`;
 
 export async function coinRegByToken(id: number, token: string): Promise<CoinReg | null> {
   if (!Number.isInteger(id) || !token) return null;
