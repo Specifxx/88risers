@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { signWaiver, type WaiverState } from "@/app/(site)/waiver/actions";
 import { ageOn } from "@/lib/waiver";
 import { Check } from "./Icons";
@@ -95,6 +95,14 @@ export function WaiverForm() {
   const bad = (f: string) => (err?.field === f ? true : undefined);
   const msg = (f: string) => (err?.field === f ? <p className="field-error">{err.message}</p> : null);
 
+  // Submit manually (not via the form's action prop) so React doesn't reset the
+  // fields when the server sends back a validation error.
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => action(fd));
+  }
+
   useEffect(() => {
     if (state.status !== "idle") window.scrollTo({ top: state.status === "ok" ? 0 : window.scrollY, behavior: "smooth" });
   }, [state]);
@@ -117,7 +125,7 @@ export function WaiverForm() {
   }
 
   return (
-    <form action={action} className="form-card waiver-form" noValidate>
+    <form method="post" onSubmit={submit} className="form-card waiver-form" noValidate>
       <div className="hp" aria-hidden>
         <label>
           Company <input name="company" type="text" tabIndex={-1} autoComplete="off" />
