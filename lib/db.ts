@@ -324,6 +324,8 @@ CREATE TABLE IF NOT EXISTS waivers (
   signed_at        timestamptz NOT NULL DEFAULT now(),
   UNIQUE (phone, version)
 );
+-- founders_v69 dropped the rule above on existing tables. Put it back (no-op where it still exists).
+CREATE UNIQUE INDEX IF NOT EXISTS waivers_phone_version_key ON waivers (phone, version);
 
 -- Entries for open tournaments (Rhodes Open 2027 first). One per phone per comp; no payment taken.
 CREATE TABLE IF NOT EXISTS comp_entries (
@@ -495,7 +497,8 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 /** First 88RisersTV reels, in channel order. Added once; skipped if a reel with that code exists. */
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
-const MIGRATION_MARKER = "founders_v68";
+// Never reuse a marker: founders_v69 is already recorded in databases that ran it.
+const MIGRATION_MARKER = "founders_v70";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
