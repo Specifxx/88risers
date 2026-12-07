@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { currentAccount } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+
+// The members-only booking link depends on who is signed in.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Club sponsors",
@@ -20,7 +25,8 @@ type Sponsor = {
   /** Logo panel background: logos on a light background get "light". */
   light?: boolean;
   detail: string;
-  cta?: { href: string; label: string };
+  /** members: only accounts linked to a Riser number get the link; it never reaches anyone else's page. */
+  cta?: { href: string; label: string; members?: boolean };
 };
 
 const SPONSORS: Sponsor[] = [
@@ -32,7 +38,7 @@ const SPONSORS: Sponsor[] = [
     what: "Physiotherapy",
     perk: "Free physiotherapy assessment",
     detail: "88 Risers members get a free physiotherapy assessment from BodyFocus. Book online and mention 88 Risers.",
-    cta: { href: BODYFOCUS_BOOKING, label: "Book your free assessment" },
+    cta: { href: BODYFOCUS_BOOKING, label: "Book your free assessment", members: true },
   },
   {
     name: "Supp Station",
@@ -54,7 +60,17 @@ const SPONSORS: Sponsor[] = [
   },
 ];
 
-export default function SponsorsPage() {
+/** True when the signed-in account is linked to a (visible) Riser number. */
+async function isLinkedRiser() {
+  const me = await currentAccount();
+  if (!me) return null;
+  const db = await getDb();
+  return (await db.query(`SELECT 1 FROM pullers WHERE account_id = $1 AND NOT hidden`, [me.id])).length > 0;
+}
+
+export default async function SponsorsPage() {
+  // null: signed out. false: signed in but not linked to a Riser number.
+  const riser = await isLinkedRiser();
   return (
     <>
       <section className="page-hero">
@@ -80,11 +96,23 @@ export default function SponsorsPage() {
                 <h2>{s.name}</h2>
                 {s.perk ? <p className="sponsor-perk">{s.perk}</p> : null}
                 <p className="muted">{s.detail}</p>
-                {s.cta ? (
+                {!s.cta ? null : !s.cta.members || riser ? (
                   <a className="btn btn-primary" href={s.cta.href} target="_blank" rel="noreferrer">
                     {s.cta.label} ↗
                   </a>
-                ) : null}
+                ) : riser === null ? (
+                  <p className="muted">
+                    Members only.{" "}
+                    <Link className="link-arrow" href="/account?mode=login&next=/sponsors">
+                      Log in to book <span>→</span>
+                    </Link>
+                  </p>
+                ) : (
+                  <p className="muted">
+                    Members only. Ask an organiser at table time to link your account to your Riser number, then come back here to
+                    book.
+                  </p>
+                )}
               </div>
             </article>
           ))}
