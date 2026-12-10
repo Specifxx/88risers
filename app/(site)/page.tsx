@@ -15,6 +15,7 @@ import { getClubStats, listPullers } from "@/lib/data";
 import { getGiveaway } from "@/lib/giveaway";
 import { fmtDay, fmtDayNum, fmtMonth, fmtTime, fmtWeekday } from "@/lib/schedule";
 import { SITE, formatId } from "@/lib/site";
+import { ChampionCardClip } from "@/components/ChampionCardClip";
 
 /** Served from cache; regenerated at most once a minute, or immediately after admin edits. */
 export const revalidate = 60;
@@ -401,6 +402,7 @@ export default async function Home() {
                 <div>
                   <strong>Collect your slab</strong>
                   <span>A one-off card with your name, division and title — cased and yours to keep.</span>
+                  <ChampionCardClip />
                 </div>
               </li>
             </ol>

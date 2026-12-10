@@ -9710,3 +9710,25 @@ b.gold {
 .sponsor-logo.light { background: #c9b9a9; padding: 0; overflow: hidden; }
 .sponsor-logo.light img { object-fit: contain; }
 .footer-sponsor img[src*="hoon-sik-dang"] { width: 64px; border-radius: 8px; }
+
+/* A real cased champion card (short silent loop) */
+.card-clip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+.card-clip video {
+  flex: none;
+  width: 150px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+.card-clip figcaption {
+  color: var(--muted, #a89c8c);
+  font-size: 14px;
+  line-height: 1.5;
+}

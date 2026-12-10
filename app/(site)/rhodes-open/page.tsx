@@ -4,6 +4,7 @@ import Link from "next/link";
 import { OpenEntryForm } from "@/components/OpenEntryForm";
 import { OPEN, bracketCounts, classLabel, openEntries } from "@/lib/rhodesOpen";
 import { SITE } from "@/lib/site";
+import { ChampionCardClip } from "@/components/ChampionCardClip";
 
 /** Served from cache; regenerated at most once a minute, or right after someone enters. */
 export const revalidate = 60;
@@ -84,6 +85,7 @@ export default async function RhodesOpenPage() {
                     </span>
                   </li>
                 </ul>
+                <ChampionCardClip caption="The real thing: every class winner takes home a cased 88 Risers Champion Card like this one." />
               </div>
 
               <div className="open-block open-pin">
