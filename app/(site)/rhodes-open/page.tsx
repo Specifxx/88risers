@@ -85,11 +85,11 @@ export default async function RhodesOpenPage() {
                     </span>
                   </li>
                 </ul>
-                <ChampionCardClip caption="The real thing: every class winner takes home a cased 88 Risers Champion Card like this one." />
+                <ChampionCardClip caption="The real thing: every class winner takes home a cased 88 Risers Champion Card like this one, except it will be you on it." />
               </div>
 
               <div className="open-block open-pin">
-                <h2>Every entrant gets a pin</h2>
+                <h2>Every competitor gets this awesome sliding pin</h2>
                 <p className="open-sub">Rhodes Open 2027 competitor</p>
                 <div className="open-pin-art">
                   <Image
