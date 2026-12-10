@@ -141,8 +141,11 @@ export default async function ChalkPage() {
 
           <div className="panel" style={{ marginTop: 24 }}>
             <h2 className="panel-title">
-              {season} standings
-              <small>{lifted ? `${lifted} completed the Lift` : ""}</small>
+              {season} season
+              <small>
+                Ends {endLabel}
+                {lifted ? ` · ${lifted} completed the Lift` : ""}
+              </small>
             </h2>
             {board.length ? (
               <table className="chalk-table">
