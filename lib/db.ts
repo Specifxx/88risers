@@ -520,7 +520,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v75";
+const MIGRATION_MARKER = "founders_v76";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -767,6 +767,15 @@ async function migrate(db: Db) {
         ["The club's first open tournament. Right and left arm, five official weight classes, compete at weight. $100 cash and a cased champion card to every class winner, and a sliding competitor pin for every entrant. No table time this month."],
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('rhodes_open_event_v1', now()::text)`);
+    }
+    // George Lu moves to -80kg at the Rhodes Open (asked 10 Dec 2026).
+    const [georgeClass] = await tx.query(`SELECT 1 FROM meta WHERE key = 'open_george_80kg'`);
+    if (!georgeClass) {
+      const moved = await tx.query<{ id: number }>(
+        `UPDATE comp_entries SET weight_class = '-80kg', updated_at = now()
+         WHERE comp = 'rhodes-open-2027' AND lower(btrim(name)) = 'george lu' RETURNING id`,
+      );
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('open_george_80kg', $1)`, [`${moved.length} entry moved`]);
     }
     const [katanaDone] = await tx.query(`SELECT 1 FROM meta WHERE key = 'top_prize_katana_v1'`);
     if (!katanaDone) {
