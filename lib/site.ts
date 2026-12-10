@@ -9,14 +9,14 @@ export const SITE = {
   goal: 88,
   training: {
     label: "First Sunday of every month",
-    venue: "Rhodes Amphitheatre",
+    venue: "X-Active Gym",
     suburb: "Rhodes, NSW",
-    start: { h: 19, m: 0 },
-    end: { h: 21, m: 30 },
-    timeLabel: "7:00 – 9:30 pm",
+    start: { h: 17, m: 0 },
+    end: { h: 20, m: 0 },
+    timeLabel: "5:00 – 8:00 pm",
     /** No monthly session is generated before this date (YYYY-MM-DD). */
     resumeFrom: "2026-12-06",
-    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Rhodes+Amphitheatre+Rhodes+NSW",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=X-Active+Gym+Rhodes+NSW",
   },
   timeZone: "Australia/Sydney",
 } as const;
