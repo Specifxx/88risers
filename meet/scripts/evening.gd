@@ -1901,7 +1901,7 @@ func kaiju_shot(from: Vector3, flat: Vector3) -> Vector3:
 	Fx.burst(main, at, Vector3.UP, false, 26)
 	Meet.sfx("crash", -6.0, 1.3)
 	Meet.hud.shake()
-	Meet.hud.banner("IT FELT THAT", "Scorched. It is %d%% weaker for the pull." % int(_kaiju_dmg / 138.0 * 100.0) if _kaiju_dmg < 24.0 else "It can't get any more scorched than that.")
+	Meet.hud.banner("IT FELT THAT", "Scorched. It is %d%% weaker for the pull." % int(_kaiju_dmg / 100.0 * 100.0) if _kaiju_dmg < 24.0 else "It can't get any more scorched than that.")
 	return at
 
 ## Everything that counts for you, and how much.
@@ -1936,12 +1936,12 @@ func kaiju_odds() -> Array:
 		if is_instance_valid(l):
 			prep += 12.0
 			lines.append(l.riser_name)
-	return [clamp(138.0 - prep, 62.0, 138.0), lines]
+	return [clamp(100.0 - prep, 55.0, 100.0), lines]   # twenty points of help is a real chance
 
 func _kaiju_offer() -> void:
 	var o := kaiju_odds()
 	var st: float = o[0]
-	var verdict := "You might actually do this." if st < 82.0 else ("It'll be close. It'll be very close." if st < 100.0 else "This is hopeless. You have almost nothing.")
+	var verdict := "You might actually do this." if st <= 82.0 else ("It'll be close. It'll be very close." if st < 97.0 else "This is hopeless. You have almost nothing.")
 	Meet.menu.choice("The thing from the bay", "Its hand is open on the sea wall, palm up, each finger the size of a puller.\n\nWith you: %s.\n\n%s" % [", ".join(o[1]) if not o[1].is_empty() else "nobody and nothing", verdict], [
 		["Put your hand in its hand", func():
 			_kaiju_r = load("res://scripts/riser.gd").new()

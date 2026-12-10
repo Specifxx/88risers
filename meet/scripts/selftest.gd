@@ -1050,7 +1050,7 @@ func _run() -> void:
 			break
 	check(dared, "the thing from the bay rises, sends a wave through, and offers its hand")
 	var odds: Array = ev.kaiju_odds()
-	check(odds[0] < 138.0 and not odds[1].is_empty(), "what you've gathered counts against it: strength %d with %s" % [odds[0], ", ".join(odds[1]).left(90)])
+	check(odds[0] < 100.0 and not odds[1].is_empty(), "what you've gathered counts against it: strength %d with %s" % [odds[0], ", ".join(odds[1]).left(90)])
 	ev.kaiju_result(true)
 	await wait(1.0)
 	check(ev._kaiju_state == "sink", "beaten, it goes back into the bay")
