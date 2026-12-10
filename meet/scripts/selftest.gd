@@ -77,6 +77,23 @@ func _run() -> void:
 	await wait(0.3)
 	await shot("01a_half_res")
 	get_viewport().scaling_3d_scale = 1.0
+	if OS.get_cmdline_user_args().has("--notes"):
+		await wait(1.5)
+		print("NOTES online=%s got=%s" % [Meet.notes_online, Meet.shared_notes])
+		Meet.menu.notes(0)
+		await wait(0.3)
+		await shot("notes_before")
+		var res := [""]
+		Meet.post_note(0, "Tommy owes me a kebab [b]bold[/b]", func(why: String): res[0] = "ok" if why == "" else why)
+		await wait(1.5)
+		Meet.post_note(0, "http://spam.example", func(why: String): res.append(why))
+		await wait(1.5)
+		print("NOTES post=%s now=%d" % [res, Meet.shared_notes.size()])
+		Meet.menu.notes(0)
+		await wait(0.3)
+		await shot("notes_after")
+		get_tree().quit(0)
+		return
 	if OS.get_cmdline_user_args().has("--hand"):
 		var pl: Node3D = Meet.player
 		Meet.owned["fish"] = true

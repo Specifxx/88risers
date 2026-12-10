@@ -26,6 +26,7 @@ import { fmtBytes, storageReport } from "@/lib/storage";
 import { photoCounts } from "@/lib/photos";
 import { blobEnabled } from "@/lib/blob";
 import { getTodos } from "@/lib/todos";
+import { adminNotes } from "@/lib/meetNotes";
 import {
   deleteEvent,
   deleteInterest,
@@ -47,6 +48,7 @@ import {
   toggleTodo,
   deleteTodo,
   setMomentStatus,
+  setMeetNoteHidden,
   setCoinPaid,
   addResult,
   deleteResult,
@@ -101,6 +103,7 @@ const TABS = [
   ["logs", "Training logs"],
   ["open", "Rhodes Open"],
   ["moments", "88 Moments"],
+  ["notes", "Meet notes"],
   ["waivers", "Waivers"],
   ["storage", "Database"],
 ] as const;
@@ -235,6 +238,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
         {tab === "chalk" ? await guarded("Chalk", () => ChalkTab({ accts, k })) : null}
         {tab === "open" ? await guarded("Rhodes Open", () => RhodesOpen({ k, base })) : null}
         {tab === "moments" ? await guarded("88 Moments", () => Moments({ k })) : null}
+        {tab === "notes" ? await guarded("Meet notes", () => MeetNotes({ k })) : null}
         {tab === "logs" ? await guarded("Training logs", () => TrainingLogs({ base, who: typeof sp.who === "string" ? sp.who : null })) : null}
         {tab === "coins" ? <Coins sms={sms} accts={accts} redeems={redeems} pullers={pullers} backers={backers} giveaway={giveaway} k={k} /> : null}
         {tab === "storage" ? await guarded("Database", () => Storage({ k })) : null}
@@ -1999,6 +2003,62 @@ async function Moments({ k }: { k: string }) {
 }
 
 /* ─────────── To-do list ─────────── */
+
+/* ─────────── Meet Night notes ─────────── */
+
+async function MeetNotes({ k }: { k: string }) {
+  const notes = await adminNotes();
+  const hidden = notes.filter((n) => n.hidden).length;
+  return (
+    <section className="panel">
+      <h2 className="panel-title">
+        Meet Night notes <small>{notes.length - hidden} SHOWING · {hidden} HIDDEN</small>
+      </h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Notes players leave at the lanterns in <Link href="/meet/index.html" target="_blank">Meet Night ↗</Link>. Everyone who plays sees
+        them. Hide one and it stops showing in the game the next time it checks (about every 20 seconds). The newest 300 are listed here.
+      </p>
+      {notes.length === 0 ? (
+        <p className="muted">No notes yet.</p>
+      ) : (
+        <table className="sm-backers">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Lantern</th>
+              <th>Note</th>
+              <th>From</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {notes.map((n) => (
+              <tr key={n.id} style={n.hidden ? { opacity: 0.5 } : undefined}>
+                <td>{fmtWhen(new Date(n.at))}</td>
+                <td>{n.spot + 1}</td>
+                <td style={{ overflowWrap: "anywhere" }}>{n.text}</td>
+                <td>
+                  {n.name || <span className="muted">no name</span>}
+                  {n.handle ? <span className="muted"> · @{n.handle}</span> : null}
+                </td>
+                <td>
+                  <form action={setMeetNoteHidden}>
+                    <input type="hidden" name="key" value={k} />
+                    <input type="hidden" name="id" value={n.id} />
+                    <input type="hidden" name="hidden" value={n.hidden ? "0" : "1"} />
+                    <button className="btn btn-sm btn-ghost" type="submit">
+                      {n.hidden ? "Show again" : "Hide"}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
 
 async function Todos({ k, tab }: { k: string; tab: string }) {
   const todos = await getTodos();

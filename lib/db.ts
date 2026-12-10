@@ -472,6 +472,20 @@ CREATE TABLE IF NOT EXISTS meta (
   value  text
 );
 
+-- Meet Night (/meet): notes players leave at the lanterns for everyone. ip_hash is a keyed hash, never the address.
+CREATE TABLE IF NOT EXISTS meet_notes (
+  id          serial PRIMARY KEY,
+  spot        integer NOT NULL CHECK (spot >= 0 AND spot < 16),
+  text        text NOT NULL,
+  name        text NOT NULL DEFAULT '',
+  account_id  integer REFERENCES accounts(id) ON DELETE SET NULL,
+  ip_hash     text NOT NULL,
+  hidden      boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS meet_notes_recent_idx ON meet_notes (created_at DESC);
+CREATE INDEX IF NOT EXISTS meet_notes_ip_idx ON meet_notes (ip_hash, created_at);
+
 CREATE INDEX IF NOT EXISTS matches_winner_idx ON matches (winner_id);
 CREATE INDEX IF NOT EXISTS matches_loser_idx ON matches (loser_id);
 CREATE INDEX IF NOT EXISTS matches_event_idx ON matches (event_id);
@@ -506,7 +520,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v73";
+const MIGRATION_MARKER = "founders_v74";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [

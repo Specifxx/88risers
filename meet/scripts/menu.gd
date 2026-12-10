@@ -1075,20 +1075,30 @@ func ladder() -> void:
 
 # --- Notes at the lanterns ---------------------------------------------------------------
 
-func notes(spot: int) -> void:
+func notes(spot: int, status := "") -> void:
 	who = null
+	Meet.fetch_notes()
 	_name.text = "Notes left at this lantern"
 	_card.visible = false
 	_dots.visible = false
-	_sub.text = "Write anything. For now, only you can see the ones you leave."
+	_sub.text = "Anyone who plays can read what's left here, and what you leave." if Meet.notes_online else "Write anything. The club's noticeboard can't be reached right now, so only you will see it."
 	_text.clear()
 	var any := false
-	for n in People.SEEDED + Meet.notes:
+	var mine := {}
+	for n in Meet.shared_notes:
 		if int(n["spot"]) == spot:
 			any = true
-			_text.append_text("-  %s\n" % (n["text"] if n.has("text") else "%s %s." % [n["a"], n["b"]]))
+			mine[str(n["text"])] = true
+			var by: String = str(n.get("name", ""))
+			_text.append_text("-  %s%s\n" % [str(n["text"]).replace("[", "(").replace("]", ")"), ("   [color=#b9b3a0]- %s[/color]" % by.replace("[", "(").replace("]", ")")) if by != "" else ""])
+	for n in People.SEEDED + Meet.notes:
+		if int(n["spot"]) == spot and not mine.has(str(n.get("text", ""))):
+			any = true
+			_text.append_text("-  %s\n" % (str(n["text"]).replace("[", "(").replace("]", ")") if n.has("text") else "%s %s." % [n["a"], n["b"]]))
 	if not any:
 		_text.append_text("[i]Nobody has left anything here yet.[/i]\n")
+	if status != "":
+		_text.append_text("\n[color=#ff9a7a][i]%s[/i][/color]\n" % status)
 	_show()
 	UI.clear(_list)
 	UI.text(_list, "Leave a note of your own:", 16, UI.GOLD)
@@ -1098,13 +1108,27 @@ func notes(spot: int) -> void:
 	box.add_theme_font_size_override("font_size", 18)
 	box.custom_minimum_size = Vector2(0, 44)
 	_list.add_child(box)
+	var sending := [false]
 	var leave := func(_t := ""):
 		var t := box.text.strip_edges()
-		if t == "":
+		if t == "" or sending[0]:
 			return
-		Meet.notes.append({"spot": spot, "text": t})
-		Meet.save()
-		notes(spot)
+		sending[0] = true
+		box.editable = false
+		Meet.post_note(spot, t, func(why: String):
+			if why == "offline":
+				# No noticeboard to reach: keep it for yourself, as before.
+				Meet.notes.append({"spot": spot, "text": t})
+				Meet.save()
+				if active() and who == null:
+					notes(spot, "Couldn't reach the club's noticeboard, so this one is only on your own lantern.")
+			elif why != "":
+				if active() and who == null:
+					notes(spot, why)
+			else:
+				Meet.dare("note")
+				if active() and who == null:
+					notes(spot))
 	box.text_submitted.connect(leave)
 	UI.button(_list, "Leave it here", leave, 18).add_theme_color_override("font_color", UI.GOLD)
 	UI.button(_list, "Walk on", close, 18)
