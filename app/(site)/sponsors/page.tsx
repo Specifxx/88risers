@@ -61,12 +61,12 @@ const SPONSORS: Sponsor[] = [
   },
 ];
 
-/** True when the signed-in account is linked to a (visible) Riser number. */
+/** True when the signed-in account is linked to a Riser number (hidden Risers are still members). */
 async function isLinkedRiser() {
   const me = await currentAccount();
   if (!me) return null;
   const db = await getDb();
-  return (await db.query(`SELECT 1 FROM pullers WHERE account_id = $1 AND NOT hidden`, [me.id])).length > 0;
+  return (await db.query(`SELECT 1 FROM pullers WHERE account_id = $1`, [me.id])).length > 0;
 }
 
 export default async function SponsorsPage() {
