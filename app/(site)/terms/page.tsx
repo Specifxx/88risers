@@ -95,7 +95,7 @@ const SECTIONS: { id: string; title: string; points: React.ReactNode[] }[] = [
     points: [
       "Arm wrestling carries a risk of injury. You take part at your own risk and must sign our waiver and follow the referee and our Code of Conduct.",
       "Event details marked as drafts can change; entry details and fees are confirmed before you pay.",
-      "Prizes are won by skill. Cash prizes are paid by bank transfer after the event.",
+      "Prizes are won by skill.",
       "Giveaways and lucky draws have their own terms (how to enter, closing date, draw date) published with each one.",
     ],
   },

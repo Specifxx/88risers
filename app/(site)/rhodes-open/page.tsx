@@ -144,7 +144,7 @@ export default async function RhodesOpenPage() {
                     88 Risers rules · Waiver signed at check-in · <Link href="/conduct">Code of Conduct</Link>
                   </li>
                   <li>Classes with fewer than 3 entrants merge into the next class up.</li>
-                  <li>Class winners get ${OPEN.winnerCash} cash, paid by bank transfer after the event.</li>
+                  <li>Class winners get ${OPEN.winnerCash} cash.</li>
                 </ul>
               </div>
 
