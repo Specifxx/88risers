@@ -43,7 +43,7 @@ export default async function RhodesOpenPage() {
                 {OPEN.date} · {OPEN.venue} · Start {TBC}
               </p>
               <p className="lede">
-                Right arm. Left arm. Five weight classes each. <b>Ten champion cards.</b> Every puller leaves with a coin.
+                Right arm. Left arm. Five weight classes each. <b>Ten champion cards.</b> Every puller leaves with a pin.
               </p>
               <div className="open-cash">
                 <b>$1,000 cash</b>
@@ -129,7 +129,7 @@ export default async function RhodesOpenPage() {
                   </tbody>
                 </table>
                 <p className="open-note">
-                  Every entrant receives the <b>Rhodes Open 2027 Competitor sliding pin</b> and the limited <b>Rhodes Open 2027 collectible coin</b>, plus a{" "}
+                  Every entrant receives the <b>Rhodes Open 2027 Competitor sliding pin</b>, plus a{" "}
                   <Link href="/pullers">Riser ID</Link> if you don&apos;t have one yet.{" "}
                   {OPEN.payOnline ? (
                     <>

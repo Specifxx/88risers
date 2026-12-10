@@ -47,7 +47,7 @@ export function OpenEntryForm() {
             <Instagram />
             <div>
               <b>Follow @{SITE.instagramHandle}</b>
-              <span>Brackets, weigh-in times and the coin reveal land there first.</span>
+              <span>Brackets and weigh-in times land there first.</span>
             </div>
             <i>FOLLOW</i>
           </a>

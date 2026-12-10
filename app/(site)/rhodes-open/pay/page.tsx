@@ -109,8 +109,8 @@ export default async function OpenPayPage({ searchParams }: { searchParams: Prom
                 </p>
                 <button className="btn btn-gold">Pay ${owing} with PayPal or card</button>
                 <p className="fine" style={{ marginBottom: 0 }}>
-                  You don&apos;t need a PayPal account: choose to pay by card on the PayPal page. Includes your Competitor sliding pin
-                  and the {OPEN.title} collectible coin.
+                  You don&apos;t need a PayPal account: choose to pay by card on the PayPal page. Includes your {OPEN.title} Competitor sliding
+                  pin.
                 </p>
               </form>
             )}
