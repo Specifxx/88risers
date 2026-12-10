@@ -1,7 +1,10 @@
 import { upcomingCalendar } from "@/lib/calendar";
+import { timeTbc } from "@/lib/schedule";
 import { SITE } from "@/lib/site";
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+/** YYYYMMDD in Sydney, for all-day entries. */
+const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: SITE.timeZone }).format(d).replace(/-/g, "");
 const esc = (s: string) => s.replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
 
 /** .ics download for the upcoming calendar (or one item via ?start=ISO). */
@@ -17,8 +20,9 @@ export async function GET(req: Request) {
       "BEGIN:VEVENT",
       `UID:${c.key}@88risers`,
       `DTSTAMP:${stamp(new Date())}`,
-      `DTSTART:${stamp(c.start)}`,
-      `DTEND:${stamp(end)}`,
+      ...(timeTbc(c.start) && !c.end
+        ? [`DTSTART;VALUE=DATE:${day(c.start)}`, `DTEND;VALUE=DATE:${day(new Date(c.start.getTime() + 30 * 3600_000))}`]
+        : [`DTSTART:${stamp(c.start)}`, `DTEND:${stamp(end)}`]),
       `SUMMARY:${esc(`88 Risers — ${c.title}`)}`,
       `LOCATION:${esc(`${c.venue}, ${SITE.training.suburb}`)}`,
       `DESCRIPTION:${esc(`${c.description ?? ""}\n${SITE.instagramUrl}`)}`,

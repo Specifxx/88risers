@@ -1,6 +1,7 @@
 import "server-only";
 import { listEvents, type ClubEvent } from "./data";
 import { fmtShortDate, upcomingTrainingSessions } from "./schedule";
+import { OPEN } from "./rhodesOpenConfig";
 import { SITE } from "./site";
 
 export interface CalendarItem {
@@ -24,7 +25,7 @@ const fromEvent = (e: ClubEvent): CalendarItem => ({
   end: e.ends_at ? new Date(e.ends_at) : null,
   venue: e.venue || SITE.training.venue,
   description: e.description,
-  href: `/events/${e.slug}`,
+  href: e.slug === OPEN.slug ? "/rhodes-open" : `/events/${e.slug}`,
   mapsUrl: eventMapsUrl(e),
   cancelled: e.cancelled,
 });

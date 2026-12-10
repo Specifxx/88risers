@@ -74,7 +74,10 @@ const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-AU
 
 export const fmtDay = (d: Date) => fmt({ weekday: "long", day: "numeric", month: "long" }).format(d);
 export const fmtShortDate = (d: Date) => fmt({ day: "numeric", month: "short", year: "numeric" }).format(d);
-export const fmtTime = (d: Date) => fmt({ hour: "numeric", minute: "2-digit" }).format(d).replace(" ", "").toLowerCase();
+/** An event saved at exactly midnight Sydney time has no start time set yet. */
+export const timeTbc = (d: Date) => fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d) === "00:00";
+export const fmtTime = (d: Date) =>
+  timeTbc(d) ? "Time TBC" : fmt({ hour: "numeric", minute: "2-digit" }).format(d).replace(" ", "").toLowerCase();
 export const fmtMonth = (d: Date) => fmt({ month: "short" }).format(d).toUpperCase();
 export const fmtDayNum = (d: Date) => fmt({ day: "numeric" }).format(d);
 export const fmtWeekday = (d: Date) => fmt({ weekday: "short" }).format(d).toUpperCase();

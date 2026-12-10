@@ -520,7 +520,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v74";
+const MIGRATION_MARKER = "founders_v75";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -756,6 +756,17 @@ async function migrate(db: Db) {
         "A custom 88 Risers katana: real, sharp, one of one",
       ]);
       await tx.query(`INSERT INTO meta (key, value) VALUES ('top_prize_katana_v2', now()::text)`);
+    }
+    // Rhodes Open 2027 goes on the calendar, replacing that day's first-Sunday table time. Midnight start = time TBC.
+    const [openEvent] = await tx.query(`SELECT 1 FROM meta WHERE key = 'rhodes_open_event_v1'`);
+    if (!openEvent) {
+      await tx.query(
+        `INSERT INTO events (slug, title, kind, starts_at, venue, address, description)
+         VALUES ('rhodes-open-2027', 'Rhodes Open 2027', 'tournament', '2027-04-04T00:00:00+11:00', 'X-Active Gym', 'Rhodes NSW', $1)
+         ON CONFLICT (slug) DO NOTHING`,
+        ["The club's first open tournament. Right and left arm, five official weight classes, compete at weight. $100 cash and a cased champion card to every class winner, and a sliding competitor pin for every entrant. No table time this month."],
+      );
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('rhodes_open_event_v1', now()::text)`);
     }
     const [katanaDone] = await tx.query(`SELECT 1 FROM meta WHERE key = 'top_prize_katana_v1'`);
     if (!katanaDone) {
