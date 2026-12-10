@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Rhodes Open 2027",
   description:
-    "Rhodes Open 2027 · Sunday 4 April 2027 at Rhodes Amphitheatre. Right and left arm, five weight classes each, ten champion cards, a sliding competitor pin for every entrant, $500 cash in the Champion of Champions finals, and the Chalk season's Top Riser presented with the 88 Risers katana. Entries open (preliminary draft).",
+    "Rhodes Open 2027 · Sunday 4 April 2027 at Rhodes Amphitheatre. Right and left arm, five official weight classes each (compete at weight), $1,000 cash: $100 and a cased champion card to every class winner, and a sliding competitor pin for every entrant. Entries open (preliminary draft).",
 };
 
 const TBC = <span className="open-tbc">TBC</span>;
@@ -46,8 +46,8 @@ export default async function RhodesOpenPage() {
                 Right arm. Left arm. Five weight classes each. <b>Ten champion cards.</b> Every puller leaves with a coin.
               </p>
               <div className="open-cash">
-                <b>$500 cash</b>
-                <span>up for grabs in the Champion of Champions</span>
+                <b>$1,000 cash</b>
+                <span>${OPEN.winnerCash} to every class winner, both arms</span>
               </div>
               <a href="#enter" className="btn btn-primary open-jump">
                 Enter now ↓
@@ -55,35 +55,30 @@ export default async function RhodesOpenPage() {
 
               <div className="open-block">
                 <h2>Weight classes</h2>
-                <p className="open-sub">Right and left arm</p>
+                <p className="open-sub">Official categories · right and left arm</p>
                 <div className="open-classes">
                   {OPEN.classes.map((c) => (
                     <span key={c}>{classLabel(c)}</span>
                   ))}
                 </div>
                 <p className="open-note">
-                  Weigh-ins: <b>{OPEN.weighIns}</b> · Time and allowance: {TBC}
+                  <b>Compete at weight.</b> We weigh you in on the day at the venue, and you pull in the class you make. Weigh-in
+                  time: {TBC}
                 </p>
               </div>
 
               <div className="open-block">
                 <h2>Prizes</h2>
-                <p className="open-sub">Every division, both arms</p>
+                <p className="open-sub">Every class, both arms · ${(OPEN.winnerCash * OPEN.classes.length * 2).toLocaleString("en-AU")} cash prize pool</p>
                 <ul className="open-prizes">
                   <li>
                     <i>🥇</i>
                     <span>
-                      <b>Custom cased 88 Risers Champion Card</b> + supplement pack
+                      <b>${OPEN.winnerCash} cash</b> + custom cased 88 Risers Champion Card
                     </span>
                   </li>
                   <li>
                     <i>🥈</i>
-                    <span>
-                      <b>Rhodes Open shirt</b> + supplement pack
-                    </span>
-                  </li>
-                  <li>
-                    <i>🥉</i>
                     <span>
                       <b>Supplement pack</b>
                     </span>
@@ -109,42 +104,10 @@ export default async function RhodesOpenPage() {
                 </p>
               </div>
 
-              <div className="open-block open-coc">
-                <h2>Champion of Champions</h2>
-                <p className="open-sub">Open weight · $500 cash</p>
-                <p>
-                  Every class winner goes again. The five right-arm champions pull off for the <b>Right-arm Absolute</b>, and
-                  the five left-arm champions for the <b>Left-arm Absolute</b>, no weight limits.
-                </p>
-                <div className="open-coc-prizes">
-                  <div>
-                    <span>Right-arm Absolute</span>
-                    <b>$250</b>
-                  </div>
-                  <div>
-                    <span>Left-arm Absolute</span>
-                    <b>$250</b>
-                  </div>
-                </div>
-                <p className="open-note">Cash paid by bank transfer after the event. Format for the finals: {TBC}</p>
-              </div>
-
-              <div className="open-block open-katana">
-                <h2>Top Riser crowned</h2>
-                <p className="open-sub">Chalk season grand prize</p>
-                <Link href="/chalk" className="open-katana-art">
-                  <Image
-                    src="/chalk/katana-88.webp"
-                    alt="The 88 Risers katana"
-                    fill
-                    sizes="(max-width: 860px) 100vw, 560px"
-                  />
-                </Link>
-                <p>
-                  The Chalkboard season ends on Rhodes Open day, and whoever finishes #1 is presented with the{" "}
-                  <b>88 Risers katana</b> at the comp. Podiums on the day still count, so the race can go right to the
-                  last pull. <Link href="/chalk">See the Chalkboard →</Link>
-                </p>
+              <div className="open-block">
+                <h2>Custom shirts</h2>
+                <p className="open-sub">On sale on the day</p>
+                <p>Custom 88 Risers shirts for sale at the comp.</p>
               </div>
 
               <div className="open-block">
@@ -181,7 +144,7 @@ export default async function RhodesOpenPage() {
                     88 Risers rules · Waiver signed at check-in · <Link href="/conduct">Code of Conduct</Link>
                   </li>
                   <li>Classes with fewer than 3 entrants merge into the next class up.</li>
-                  <li>Champion of Champions finals run after each arm&apos;s brackets: class winners only, open weight.</li>
+                  <li>Class winners get ${OPEN.winnerCash} cash, paid by bank transfer after the event.</li>
                 </ul>
               </div>
 

@@ -133,9 +133,10 @@ export default async function ChalkPage() {
               <p className="lede">
                 Finish the season #1 on the Chalkboard and take home the 88 Risers katana: a real, sharp blade engraved
                 88RISERS with a wavy hamon, an 88 openwork tsuba, a flexing-arm habaki, gold lion menuki on a black-and-red wrapped
-                handle, and a red-and-gold lacquered scabbard. Limited edition serial and maker&rsquo;s mark. One of one.
+                handle, and a red-and-gold lacquered scabbard. Limited edition serial and maker&rsquo;s mark. One of one, valued at{" "}
+                <b>$1,350</b>.
               </p>
-              <p className="fine">Crowned on {endLabel}{season === 2026 ? <> and presented at the <Link href="/rhodes-open">Rhodes Open 2027</Link></> : null}; ties go to whoever got there first.</p>
+              <p className="fine">Crowned on {endLabel}; ties go to whoever got there first.</p>
             </div>
           </section>
 

@@ -300,6 +300,9 @@ CREATE INDEX IF NOT EXISTS chalk_tx_season ON chalk_tx (season, account_id);
 ALTER TABLE chalk_tx ALTER COLUMN account_id DROP NOT NULL;
 ALTER TABLE chalk_tx ADD COLUMN IF NOT EXISTS puller_id integer REFERENCES pullers(id) ON DELETE CASCADE;
 CREATE UNIQUE INDEX IF NOT EXISTS chalk_tx_riser_ref ON chalk_tx (puller_id, ref) WHERE account_id IS NULL;
+-- Chalk held on a Riser follows the Riser if their ID is renumbered.
+ALTER TABLE chalk_tx DROP CONSTRAINT IF EXISTS chalk_tx_puller_id_fkey;
+ALTER TABLE chalk_tx ADD CONSTRAINT chalk_tx_puller_id_fkey FOREIGN KEY (puller_id) REFERENCES pullers(id) ON UPDATE CASCADE ON DELETE CASCADE;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS invited_by integer REFERENCES accounts(id) ON DELETE SET NULL;
 -- A Riser number someone asked for when registering ($2 gold coin donation).
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS requested_id integer;
@@ -503,7 +506,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v72";
+const MIGRATION_MARKER = "founders_v73";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -722,6 +725,23 @@ async function migrate(db: Db) {
       const next = [...new Set([...removed, "zen-massage", "interstate-risers"])];
       if (next.length !== removed.length)
         await tx.query(`INSERT INTO meta (key, value) VALUES ('admin_todos_removed', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [JSON.stringify(next)]);
+    }
+    // Rhodes Open moves to the official classes (-70/-80/-90/-100/+100, compete at weight). Each old class
+    // goes to the lightest new class it fits under; entrants can change it before weigh-ins.
+    const [classes4] = await tx.query(`SELECT 1 FROM meta WHERE key = 'open_classes_v4'`);
+    if (!classes4) {
+      for (const [from, to] of [["-75kg", "-80kg"], ["-85kg", "-90kg"], ["-95kg", "-100kg"], ["-110kg", "+100kg"], ["+110kg", "+100kg"]])
+        await tx.query(`UPDATE comp_entries SET weight_class = $2 WHERE comp = 'rhodes-open-2027' AND weight_class = $1`, [from, to]);
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('open_classes_v4', now()::text)`);
+    }
+    // The katana is now valued at $1,350 (only replaces the old default wording, not a custom one).
+    const [katanaV2] = await tx.query(`SELECT 1 FROM meta WHERE key = 'top_prize_katana_v2'`);
+    if (!katanaV2) {
+      await tx.query(`UPDATE meta SET value = $1 WHERE key = 'chalk_top_prize' AND value = $2`, [
+        "A custom 88 Risers katana valued at $1,350: real, sharp, one of one",
+        "A custom 88 Risers katana: real, sharp, one of one",
+      ]);
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('top_prize_katana_v2', now()::text)`);
     }
     const [katanaDone] = await tx.query(`SELECT 1 FROM meta WHERE key = 'top_prize_katana_v1'`);
     if (!katanaDone) {

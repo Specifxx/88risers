@@ -5,9 +5,11 @@ export const OPEN = {
   title: "Rhodes Open 2027",
   date: "Sunday 4 April 2027",
   venue: "Rhodes Amphitheatre",
-  classes: ["-75kg", "-85kg", "-95kg", "-110kg", "+110kg"] as const,
-  /** Weigh-ins happen at the venue on the day. */
+  /** Official weight categories. Compete at weight: weigh in on the day, pull in the class you make. */
+  classes: ["-70kg", "-80kg", "-90kg", "-100kg", "+100kg"] as const,
   weighIns: "On the day, at the venue",
+  /** Cash to each class winner, each arm. */
+  winnerCash: 100,
   /** Entry fee in AUD: one arm, or both arms. */
   fee: { one: 40, both: 55 },
 };

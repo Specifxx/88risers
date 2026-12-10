@@ -24,9 +24,9 @@ const sydney = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en
 export const sydneyToday = () => sydney({ year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 /**
  * Seasons are named by the year they start in and normally end on 31 December. A season can run
- * longer: 2026 ends at the Rhodes Open on Sunday 4 April 2027, and the next season starts the day after.
+ * longer: 2026 runs all the way to 31 December 2027, when the Top Riser wins the katana.
  */
-const SEASON_END_DAY: Record<number, string> = { 2026: "2027-04-04" };
+const SEASON_END_DAY: Record<number, string> = { 2026: "2027-12-31" };
 /** The season's last day, YYYY-MM-DD. */
 export const seasonEndDay = (season: number) => SEASON_END_DAY[season] ?? `${season}-12-31`;
 /** The season's first day, YYYY-MM-DD (the day after the previous one ended). */
@@ -43,7 +43,7 @@ export const seasonOf = (day: string) => {
   return day <= seasonEndDay(y - 1) ? y - 1 : y;
 };
 export const currentSeason = () => seasonOf(sydneyToday());
-/** "4 April 2027": when the season's Top Riser is crowned. */
+/** "31 December 2027": when the season's Top Riser is crowned. */
 export const seasonEndLabel = (season: number) =>
   new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${seasonEndDay(season)}T00:00:00Z`),
@@ -76,7 +76,7 @@ export async function chalkSettings(): Promise<ChalkSettings> {
   return {
     target: Number.isFinite(target) && target > 0 ? target : DEFAULT_TARGET,
     liftPrize: get("chalk_lift_prize") || "A season reward from the club",
-    topPrize: get("chalk_top_prize") || "A custom 88 Risers katana: real, sharp, one of one",
+    topPrize: get("chalk_top_prize") || "A custom 88 Risers katana valued at $1,350: real, sharp, one of one",
   };
 }
 
