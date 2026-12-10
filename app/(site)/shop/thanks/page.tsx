@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { lineLabel, money, PRODUCTS } from "@/lib/shop";
+import { lineLabel, linePrice, money } from "@/lib/shop";
 import { dollars, getShopOrder, orderLines } from "@/lib/shopOrders";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +51,7 @@ export default async function ThanksPage({ searchParams }: PageProps<"/shop/than
                     <span>
                       <b>{l.qty} ×</b> {lineLabel(l)}
                     </span>
-                    <span className="cart-price">{money((PRODUCTS.find((p) => p.id === l.product)?.buy?.price ?? 0) * l.qty)}</span>
+                    <span className="cart-price">{money(linePrice(l))}</span>
                     <span />
                   </li>
                 ))}

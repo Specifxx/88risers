@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { type CartLine, type Product, money } from "@/lib/shop";
+import { type CartLine, type Product, linePrice, money } from "@/lib/shop";
 import { InterestForm } from "./InterestForm";
 import { AddToCart, Checkout } from "./ShopCart";
 
@@ -33,7 +33,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
     addDialog.current?.showModal();
   };
   const cartCount = cart.reduce((n, l) => n + l.qty, 0);
-  const cartTotal = cart.reduce((n, l) => n + (products.find((p) => p.id === l.product)?.buy?.price ?? 0) * l.qty, 0);
+  const cartTotal = cart.reduce((n, l) => n + linePrice(l), 0);
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<Product | null>(null);
   const interestDialog = useRef<HTMLDialogElement>(null);

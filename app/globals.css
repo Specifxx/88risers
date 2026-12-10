@@ -9469,7 +9469,7 @@ b.gold {
 
 /* ─────────── Shop checkout ─────────── */
 .size-seg {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 .add-to-cart {
   margin: 0;
@@ -9556,7 +9556,7 @@ b.gold {
 }
 @media (max-width: 520px) {
   .size-seg {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
   .cart-addr {
     grid-template-columns: 1fr 1fr;

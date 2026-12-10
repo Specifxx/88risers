@@ -18,7 +18,17 @@ export interface Product {
   buy?: { price: number; personalise: boolean; commission: number };
 }
 
-export const SIZES = ["S", "M", "L", "XL", "2XL", "3XL"] as const;
+export const SIZES = ["S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"] as const;
+/** Sizes beyond 3XL cost this much more. */
+export const BIG_SIZES: readonly string[] = ["4XL", "5XL"];
+export const BIG_SIZE_EXTRA = 0.15;
+
+/** Price of one item in a given size (4XL and up are 15% more), in AUD. */
+export function unitPrice(productId: string, size: string) {
+  const base = PRODUCTS.find((p) => p.id === productId)?.buy?.price ?? 0;
+  return BIG_SIZES.includes(size) ? Math.round(base * (1 + BIG_SIZE_EXTRA) * 100) / 100 : base;
+}
+export const linePrice = (l: CartLine) => unitPrice(l.product, l.size) * l.qty;
 export const SLEEVES = ["Raglan", "Flat"] as const;
 
 /** One cart line, as the buyer chose it. */
@@ -67,7 +77,7 @@ export const PRODUCTS: Product[] = [
     kind: "Apparel",
     price: "$52",
     blurb: "Black sublimated compression tee with gold piping, red brush accents and the red-ring crest on the chest.",
-    details: ["Raglan or flat sleeve", "Lightweight, breathable compression fabric", "Sizes S – 3XL"],
+    details: ["Raglan or flat sleeve", "Lightweight, breathable compression fabric", "Sizes S – 5XL (4XL and 5XL are 15% more)"],
     image: { src: "/shop/tee.jpg", w: 1100, h: 715, bg: "#fff" },
     sheet: { src: "/shop/tee-sheet.jpg", w: 1519, h: 927 },
     buy: { price: 52, personalise: false, commission: 7 },
@@ -79,7 +89,7 @@ export const PRODUCTS: Product[] = [
     price: "$71",
     badge: "Customised",
     blurb: "The tournament kit. Black with red and gold strikes, the 88 crest and a guardian lion on the front, your name and Riser number over a dragon on the back.",
-    details: ["Raglan or flat sleeve", "Your name, nickname and Riser no.", "Performance fabric: breathable, quick-dry, 4-way stretch", "Made to order · sizes S – 3XL"],
+    details: ["Raglan or flat sleeve", "Your name, nickname and Riser no.", "Performance fabric: breathable, quick-dry, 4-way stretch", "Made to order · sizes S – 5XL (4XL and 5XL are 15% more)"],
     image: { src: "/shop/jersey-v2.webp", w: 1199, h: 700, bg: "#0e0d0c" },
     sheet: { src: "/shop/jersey-v2-sheet.webp", w: 1199, h: 1312 },
     buy: { price: 71, personalise: true, commission: 10 },

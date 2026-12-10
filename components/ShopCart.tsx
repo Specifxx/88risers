@@ -2,11 +2,10 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { checkCode, startCheckout } from "@/app/(site)/shop/actions";
-import { type CartLine, type Product, PRODUCTS, SIZES, SLEEVES, lineLabel, money, shippingFor } from "@/lib/shop";
+import { BIG_SIZES, type CartLine, type Product, SIZES, SLEEVES, lineLabel, linePrice, money, shippingFor, unitPrice } from "@/lib/shop";
 import { Arrow } from "./Icons";
 
 const STATES = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"];
-const priceOf = (l: CartLine) => PRODUCTS.find((p) => p.id === l.product)?.buy?.price ?? 0;
 
 /** Options for one item (size, sleeve, personalisation, quantity) before it goes in the cart. */
 export function AddToCart({ product, onAdd }: { product: Product; onAdd: (l: CartLine) => void }) {
@@ -37,7 +36,7 @@ export function AddToCart({ product, onAdd }: { product: Product; onAdd: (l: Car
     >
       <div className="form-title">
         <h3>{product.name}</h3>
-        <span>{money(product.buy?.price ?? 0)}</span>
+        <span>{money(unitPrice(product.id, size))}</span>
       </div>
       <div className="field">
         <span className="label">Size</span>
@@ -49,6 +48,11 @@ export function AddToCart({ product, onAdd }: { product: Product; onAdd: (l: Car
             </label>
           ))}
         </div>
+        <p className="field-hint">
+          {BIG_SIZES.includes(size)
+            ? `${size} is 15% more: ${money(unitPrice(product.id, size))} each.`
+            : `4XL and 5XL are 15% more (${money(unitPrice(product.id, "4XL"))}).`}
+        </p>
       </div>
       <div className="field">
         <span className="label">Sleeve</span>
@@ -95,7 +99,7 @@ export function AddToCart({ product, onAdd }: { product: Product; onAdd: (l: Car
       </div>
       {err ? <p className="field-error">{err}</p> : null}
       <button className="btn btn-primary submit" type="submit">
-        Add to cart · {money((product.buy?.price ?? 0) * qty)}
+        Add to cart · {money(unitPrice(product.id, size) * qty)}
       </button>
     </form>
   );
@@ -110,7 +114,7 @@ export function Checkout({ lines, setLines }: { lines: CartLine[]; setLines: (l:
   const [code, setCode] = useState<{ code: string; percent: number } | null>(null);
   const [codeMsg, setCodeMsg] = useState<string | null>(null);
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  const subtotal = lines.reduce((n, l) => n + priceOf(l) * l.qty, 0);
+  const subtotal = lines.reduce((n, l) => n + linePrice(l), 0);
   const discount = code ? Math.round(subtotal * code.percent) / 100 : 0;
   const ship = delivery === "post" ? shippingFor(count) : { label: "Pickup at a meet", price: 0 };
   const total = Math.round((subtotal - discount + ship.price) * 100) / 100;
@@ -185,7 +189,7 @@ export function Checkout({ lines, setLines }: { lines: CartLine[]; setLines: (l:
               <span>
                 <b>{l.qty} ×</b> {lineLabel(l)}
               </span>
-              <span className="cart-price">{money(priceOf(l) * l.qty)}</span>
+              <span className="cart-price">{money(linePrice(l))}</span>
               <button type="button" className="cart-x" aria-label="Remove" onClick={() => setLines(lines.filter((_, j) => j !== i))}>
                 ×
               </button>

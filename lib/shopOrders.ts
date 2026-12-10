@@ -4,7 +4,7 @@ import { AFFILIATE_DISCOUNT, affiliateByCode, cleanCode } from "./affiliates";
 import { getDb } from "./db";
 import { sendClubMail } from "./mail";
 import { normalisePhone, prettyPhone } from "./phone";
-import { type CartLine, PRODUCTS, SIZES, SLEEVES, lineLabel, money, shippingFor } from "./shop";
+import { type CartLine, PRODUCTS, SIZES, SLEEVES, lineLabel, linePrice, money, shippingFor } from "./shop";
 import { SITE } from "./site";
 import { paypalPaymentUrl } from "./support";
 
@@ -88,7 +88,7 @@ export function validateCheckout(input: CheckoutInput) {
   }
   if (!lines.length) return { error: "Your cart is empty." } as const;
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  const subtotal = lines.reduce((n, l) => n + cents(PRODUCTS.find((x) => x.id === l.product)!.buy!.price) * l.qty, 0);
+  const subtotal = lines.reduce((n, l) => n + cents(linePrice(l)), 0);
   let address: string | null = null;
   let ship = { label: "Pickup at an 88 Risers meet", price: 0 };
   if (input.delivery === "post") {
@@ -185,8 +185,7 @@ export const orderLines = (o: ShopOrder): CartLine[] => {
 export function receiptText(o: ShopOrder, forClub: boolean) {
   const lines = orderLines(o);
   const rows = lines.map((l) => {
-    const price = PRODUCTS.find((p) => p.id === l.product)?.buy?.price ?? 0;
-    return `  ${l.qty} x ${lineLabel(l)}  ${money(price * l.qty)}`;
+    return `  ${l.qty} x ${lineLabel(l)}  ${money(linePrice(l))}`;
   });
   return [
     forClub ? `New paid order #${o.id} on ${SITE.url.replace(/^https?:\/\//, "")}` : `Thanks for your order, ${o.name.split(" ")[0]}!`,
