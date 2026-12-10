@@ -19,8 +19,9 @@ import { mailConfigured, mailStatus, sendClubMail } from "@/lib/mail";
 import { createResetToken, hashPassword } from "@/lib/auth";
 import { grant, itemById } from "@/lib/coins";
 import { fmtOdds, oddsOf, payoutAt } from "@/lib/odds";
+import { setNoteHidden } from "@/lib/meetNotes";
 
-type Tab = "registrations" | "pullers" | "matches" | "events" | "tv" | "shop" | "coins" | "chalk" | "open" | "moments" | "storage";
+type Tab = "registrations" | "pullers" | "matches" | "events" | "tv" | "shop" | "coins" | "chalk" | "open" | "moments" | "notes" | "storage";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -821,6 +822,17 @@ export async function setMomentStatus(form: FormData) {
   else if (status && ["new", "deposit", "preview", "paid", "delivered"].includes(status))
     await db.query(`UPDATE moment_orders SET status = $2 WHERE id = $1`, [int(form, "id"), status]);
   done(key, "moments", status === "delete" ? "Order removed." : "Order updated.");
+}
+
+/* ─────────── Meet Night notes ─────────── */
+
+export async function setMeetNoteHidden(form: FormData) {
+  const key = guard(form);
+  const id = int(form, "id");
+  const hide = form.get("hidden") === "1";
+  if (id === null) done(key, "notes", "Pick a note.", true);
+  await setNoteHidden(id, hide);
+  done(key, "notes", hide ? "Note hidden." : "Note is showing again.");
 }
 
 /* ─────────── To-do list (top of HQ) ─────────── */
