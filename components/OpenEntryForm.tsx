@@ -133,7 +133,7 @@ export function OpenEntryForm() {
       <label className="check">
         <input type="checkbox" name="adult" />
         <span>
-          I&apos;m 18 or over, and I&apos;ll sign the waiver at check-in.
+          I&apos;ll sign the waiver at check-in (under 18? a parent or guardian signs too).
           {err?.field === "adult" ? <span className="field-error" style={{ display: "block" }}>{err.message}</span> : null}
         </span>
       </label>

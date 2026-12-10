@@ -32,7 +32,7 @@ export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenS
   if (!["right", "left", "both"].includes(arms)) return { status: "error", field: "arms", message: "Pick right arm, left arm or both." };
   if (!(OPEN.classes as readonly string[]).includes(weightClass)) return { status: "error", field: "weight_class", message: "Pick your weight class." };
   if (form.get("adult") !== "on")
-    return { status: "error", field: "adult", message: "Tick to confirm you're 18 or over. Under 18? DM us on Instagram first." };
+    return { status: "error", field: "adult", message: "Tick to confirm you'll sign the waiver at check-in." };
 
   try {
     const db = await getDb();
