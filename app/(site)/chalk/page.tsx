@@ -103,7 +103,7 @@ export default async function ChalkPage() {
                   <span>Top Riser · #1 on {endLabel}</span>
                   <b>{settings.topPrize}</b>
                   <small>
-                    <a href="#top-prize-title">See the blade ↓</a> · 18+ · ties go to whoever got there first.
+                    <a href="#top-prize-title">See the blade ↓</a> · ties go to whoever got there first.
                   </small>
                 </div>
               </div>
@@ -135,7 +135,7 @@ export default async function ChalkPage() {
                 88RISERS with a wavy hamon, an 88 openwork tsuba, a flexing-arm habaki, gold lion menuki on a black-and-red wrapped
                 handle, and a red-and-gold lacquered scabbard. Limited edition serial and maker&rsquo;s mark. One of one.
               </p>
-              <p className="fine">Winner must be 18 or over. Crowned on {endLabel}{season === 2026 ? <> and presented at the <Link href="/rhodes-open">Rhodes Open 2027</Link></> : null}; ties go to whoever got there first.</p>
+              <p className="fine">Crowned on {endLabel}{season === 2026 ? <> and presented at the <Link href="/rhodes-open">Rhodes Open 2027</Link></> : null}; ties go to whoever got there first.</p>
             </div>
           </section>
 
