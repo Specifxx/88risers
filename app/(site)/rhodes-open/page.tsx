@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Rhodes Open 2027",
   description:
-    "Rhodes Open 2027 · Sunday 4 April 2027 at Rhodes Amphitheatre. Right and left arm, five official weight classes each (compete at weight), $1,000 cash: $100 and a cased champion card to every class winner, and a sliding competitor pin for every entrant. Entries open (preliminary draft).",
+    "Rhodes Open 2027 · Sunday 4 April 2027 at X-Active Gym, Rhodes. Right and left arm, five official weight classes each (compete at weight), $1,000 cash: $100 and a cased champion card to every class winner, and a sliding competitor pin for every entrant. Entries open (preliminary draft).",
 };
 
 const TBC = <span className="open-tbc">TBC</span>;

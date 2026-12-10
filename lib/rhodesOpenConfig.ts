@@ -4,7 +4,7 @@ export const OPEN = {
   slug: "rhodes-open-2027",
   title: "Rhodes Open 2027",
   date: "Sunday 4 April 2027",
-  venue: "Rhodes Amphitheatre",
+  venue: "X-Active Gym, Rhodes",
   /** Official weight categories. Compete at weight: weigh in on the day, pull in the class you make. */
   classes: ["-70kg", "-80kg", "-90kg", "-100kg", "+100kg"] as const,
   weighIns: "On the day, at the venue",
