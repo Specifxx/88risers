@@ -6,7 +6,7 @@ import { Instagram } from "@/components/Icons";
 import { PullerSlab } from "@/components/PullerSlab";
 import { VideoToggle } from "@/components/VideoToggle";
 import { getPuller, getPullerMatches, type MatchView } from "@/lib/data";
-import { chalkOf, currentSeason, riserChalkOf } from "@/lib/chalk";
+import { chalkOf, currentSeason, riserChalkHistory, riserChalkOf } from "@/lib/chalk";
 import { medal, placeLabel, podiumChalk, resultsFor } from "@/lib/results";
 import { fmtShortDate } from "@/lib/schedule";
 import { formatId } from "@/lib/site";
@@ -66,7 +66,10 @@ export default async function PullerPage({ params }: PageProps<"/pullers/[id]">)
   const s = summary(id, matches);
   const total = p.wins + p.losses;
   const season = currentSeason();
-  const chalk = p.account_id ? await chalkOf(p.account_id, season) : (await riserChalkOf(p.id, season)) || null;
+  const [chalk, chalkLog] = await Promise.all([
+    p.account_id ? chalkOf(p.account_id, season) : riserChalkOf(p.id, season).then((n) => n || null),
+    riserChalkHistory(p, season),
+  ]);
 
   return (
     <section className="page-hero" style={{ paddingBottom: 100 }}>
@@ -151,6 +154,29 @@ export default async function PullerPage({ params }: PageProps<"/pullers/[id]">)
             </div>
 
             {p.highlight_url ? <Highlight url={p.highlight_url} title={p.highlight_title} /> : null}
+
+            {chalkLog.length ? (
+              <div className="panel">
+                <h2 className="panel-title">
+                  Chalk log <small>{season} SEASON · {chalk ?? 0} CHALK</small>
+                </h2>
+                <ul className="ledger">
+                  {chalkLog.map((h, i) => (
+                    <li key={i}>
+                      <span>{h.reason}</span>
+                      <small>{fmtShortDate(new Date(h.created_at))}</small>
+                      <b className={h.amount < 0 ? "neg" : "pos"}>
+                        {h.amount > 0 ? "+" : ""}
+                        {h.amount}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+                <p className="fine" style={{ marginBottom: 0 }}>
+                  <Link href="/chalk">How Chalk works →</Link>
+                </p>
+              </div>
+            ) : null}
 
             {results.length ? (
               <div className="panel">

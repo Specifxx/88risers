@@ -145,14 +145,31 @@ export async function chalkOf(accountId: number, season = currentSeason()) {
 export interface ChalkRow {
   amount: number;
   reason: string;
+  /** When it was earned: the meet day for a check-in, otherwise when it was awarded. */
   created_at: string;
 }
 
 export async function chalkHistory(accountId: number, season = currentSeason()) {
   const db = await getDb();
   return db.query<ChalkRow>(
-    `SELECT amount, reason, created_at FROM chalk_tx WHERE account_id = $1 AND season = $2 ORDER BY id DESC LIMIT 40`,
+    `SELECT x.amount, x.reason,
+            coalesce((SELECT (m.day + time '12:00') AT TIME ZONE 'Australia/Sydney' FROM meets m
+              WHERE m.id = CASE WHEN x.ref ~ '^checkin:[0-9]+$' THEN substr(x.ref, 9)::int END), x.created_at) AS created_at
+     FROM chalk_tx x WHERE x.account_id = $1 AND x.season = $2 ORDER BY x.id DESC LIMIT 40`,
     [accountId, season],
+  );
+}
+
+/** A Riser profile's Chalk log for the season: their account's if linked, otherwise what's held on the profile. */
+export async function riserChalkHistory(p: { id: number; account_id: number | null }, season = currentSeason()) {
+  if (p.account_id) return chalkHistory(p.account_id, season);
+  const db = await getDb();
+  return db.query<ChalkRow>(
+    `SELECT x.amount, x.reason,
+            coalesce((SELECT (m.day + time '12:00') AT TIME ZONE 'Australia/Sydney' FROM meets m
+              WHERE m.id = CASE WHEN x.ref ~ '^checkin:[0-9]+$' THEN substr(x.ref, 9)::int END), x.created_at) AS created_at
+     FROM chalk_tx x WHERE x.puller_id = $1 AND x.account_id IS NULL AND x.season = $2 ORDER BY x.id DESC LIMIT 40`,
+    [p.id, season],
   );
 }
 
