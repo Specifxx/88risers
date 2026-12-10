@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { getShopOrder, markShopOrderPaid } from "@/lib/shopOrders";
 import { markCoinPaidOnline } from "@/lib/riserCoin";
+import { markOpenPaidOnline } from "@/lib/rhodesOpen";
 import { paypalReceivers } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +66,13 @@ export async function POST(req: Request) {
   const coin = /^88R-(\d+)-/.exec(ref);
   if (coin) {
     await markCoinPaidOnline(Number(coin[1]), f.get("custom"), gross, txn);
+    return ok;
+  }
+
+  // Rhodes Open entry fee: 88O-<entry id>-<suffix>
+  const open = /^88O-(\d+)-/.exec(ref);
+  if (open) {
+    await markOpenPaidOnline(Number(open[1]), f.get("custom"), gross, txn);
     return ok;
   }
 

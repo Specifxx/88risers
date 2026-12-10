@@ -4,15 +4,16 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { normalisePhone } from "@/lib/phone";
 import { OPEN, type OpenArms } from "@/lib/rhodesOpenConfig";
+import { openOwing, openPayPath } from "@/lib/rhodesOpen";
 
 export type OpenState =
   | { status: "idle" }
   | { status: "error"; message: string; field?: "name" | "phone" | "email" | "arms" | "weight_class" | "riser_id" | "adult" }
-  | { status: "ok"; name: string; updated: boolean; arms: OpenArms; weightClass: string };
+  | { status: "ok"; name: string; updated: boolean; arms: OpenArms; weightClass: string; owing: number; payPath: string | null };
 
-/** Registers (or updates) an entry for the Rhodes Open. No payment is taken. */
+/** Registers (or updates) an entry for the Rhodes Open, then hands back the link to pay the entry fee. */
 export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenState> {
-  if (String(form.get("company") ?? "").trim()) return { status: "ok", name: "", updated: false, arms: "right", weightClass: "" };
+  if (String(form.get("company") ?? "").trim()) return { status: "ok", name: "", updated: false, arms: "right", weightClass: "", owing: 0, payPath: null };
   const s = (k: string) => String(form.get(k) ?? "").trim();
   const name = s("name").replace(/\s+/g, " ");
   const phone = normalisePhone(s("phone"));
@@ -36,7 +37,7 @@ export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenS
 
   try {
     const db = await getDb();
-    const [row] = await db.query<{ inserted: boolean }>(
+    const [row] = await db.query<{ inserted: boolean; id: number; pay_token: string; paid_cents: number }>(
       `INSERT INTO comp_entries (comp, name, phone, email, instagram, riser_id, arms, weight_class, notes)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        ON CONFLICT (comp, phone) DO UPDATE SET
@@ -45,11 +46,12 @@ export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenS
          riser_id = coalesce(EXCLUDED.riser_id, comp_entries.riser_id),
          arms = EXCLUDED.arms, weight_class = EXCLUDED.weight_class,
          notes = coalesce(EXCLUDED.notes, comp_entries.notes), updated_at = now()
-       RETURNING (xmax = 0) AS inserted`,
+       RETURNING (xmax = 0) AS inserted, id, pay_token, paid_cents`,
       [OPEN.slug, name, phone, email, instagram, riser, arms, weightClass, notes],
     );
     revalidatePath("/rhodes-open");
-    return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, arms, weightClass };
+    const owing = openOwing({ arms, paid_cents: row.paid_cents });
+    return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, arms, weightClass, owing, payPath: owing ? openPayPath(row) : null };
   } catch (err) {
     console.error("rhodes open entry failed", err);
     return { status: "error", message: "Something went wrong on our side. Try again, or DM us on Instagram." };

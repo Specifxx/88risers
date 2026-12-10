@@ -1,5 +1,7 @@
 "use server";
 
+import { OPEN as OPEN_CONFIG } from "@/lib/rhodesOpenConfig";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/admin";
@@ -786,6 +788,20 @@ export async function setCoinPaid(form: FormData) {
   );
   if (!r) done(key, "registrations", "Only people who asked for a number owe the $2.", true);
   done(key, "registrations", paid ? `Marked ${r.name}'s $2 as paid.` : `${r.name}'s $2 is back to owing.`);
+}
+
+/** Ticks off a Rhodes Open entry fee taken in cash or by transfer (or undoes it). */
+export async function setOpenPaid(form: FormData) {
+  const key = guard(form);
+  const paid = str(form, "paid") === "1";
+  const db = await getDb();
+  const [r] = await db.query<{ name: string }>(
+    paid
+      ? `UPDATE comp_entries SET paid_cents = greatest(paid_cents, CASE WHEN arms = 'both' THEN $2::int ELSE $3::int END), paid_at = coalesce(paid_at, now()), updated_at = now() WHERE id = $1 RETURNING name`
+      : `UPDATE comp_entries SET paid_cents = 0, paid_at = NULL, updated_at = now() WHERE id = $1 RETURNING name`,
+    paid ? [int(form, "id"), OPEN_CONFIG.fee.both * 100, OPEN_CONFIG.fee.one * 100] : [int(form, "id")],
+  );
+  done(key, "open", !r ? "Entry not found." : paid ? `Marked ${r.name}'s entry as paid.` : `${r.name}'s entry is back to owing.`);
 }
 
 /** Removes a Rhodes Open entry (duplicates, withdrawals). */

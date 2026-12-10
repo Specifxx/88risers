@@ -343,6 +343,11 @@ CREATE TABLE IF NOT EXISTS comp_entries (
   updated_at    timestamptz NOT NULL DEFAULT now(),
   UNIQUE (comp, phone)
 );
+-- Online entry payment: a secret for the pay link, how much has come in, and PayPal txns already counted.
+ALTER TABLE comp_entries ADD COLUMN IF NOT EXISTS pay_token text NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text);
+ALTER TABLE comp_entries ADD COLUMN IF NOT EXISTS paid_cents integer NOT NULL DEFAULT 0;
+ALTER TABLE comp_entries ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+ALTER TABLE comp_entries ADD COLUMN IF NOT EXISTS pay_txns text[] NOT NULL DEFAULT '{}';
 -- 88 Moments: orders for sumi-e artwork made from event photos (no payment taken online).
 CREATE TABLE IF NOT EXISTS moment_orders (
   id          serial PRIMARY KEY,
@@ -498,7 +503,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v71";
+const MIGRATION_MARKER = "founders_v72";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [

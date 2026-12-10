@@ -26,8 +26,8 @@ export default async function RhodesOpenPage() {
           <div className="open-draft" role="note">
             <b>Preliminary draft</b>
             <span>
-              Times, weigh-ins, format and prices aren&apos;t final yet and may change. Entering now holds your spot: there&apos;s
-              nothing to pay, and we&apos;ll text you before anything is locked in.
+              Times, weigh-ins and format aren&apos;t final yet and may change: we&apos;ll text you before anything is locked in.
+              Entries are open now: pay online when you enter to lock in your spot.
             </span>
           </div>
 
@@ -160,14 +160,15 @@ export default async function RhodesOpenPage() {
                   <tbody>
                     <tr>
                       <th>Entry</th>
-                      <td>$40</td>
-                      <td>$55</td>
+                      <td>${OPEN.fee.one}</td>
+                      <td>${OPEN.fee.both}</td>
                     </tr>
                   </tbody>
                 </table>
                 <p className="open-note">
                   Every entrant receives the <b>Rhodes Open 2027 Competitor sliding pin</b> and the limited <b>Rhodes Open 2027 collectible coin</b>, plus a{" "}
-                  <Link href="/pullers">Riser ID</Link> if you don&apos;t have one yet. No payment is taken on this page.
+                  <Link href="/pullers">Riser ID</Link> if you don&apos;t have one yet. Pay online with PayPal or card when you enter.{" "}
+                  Already entered? <Link href="/rhodes-open/pay">Pay your entry →</Link>
                 </p>
               </div>
 

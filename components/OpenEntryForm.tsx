@@ -2,11 +2,12 @@
 
 import { startTransition, useActionState } from "react";
 import { enterOpen, type OpenState } from "@/app/(site)/rhodes-open/actions";
+import Link from "next/link";
 import { ARMS_LABEL, OPEN, classLabel } from "@/lib/rhodesOpenConfig";
 import { SITE } from "@/lib/site";
 import { Arrow, Check, Instagram } from "./Icons";
 
-/** Rhodes Open entry: name, mobile, arms, weight class. Nothing to pay yet. */
+/** Rhodes Open entry: name, mobile, arms, weight class, then a link to pay the entry fee online. */
 export function OpenEntryForm() {
   const [state, action, pending] = useActionState<OpenState, FormData>(enterOpen, { status: "idle" });
 
@@ -25,9 +26,16 @@ export function OpenEntryForm() {
           </div>
           <h3>{state.updated ? "Entry updated" : `You're on the list${state.name ? `, ${state.name}` : ""}`}</h3>
           <p>
-            {ARMS_LABEL[state.arms]} · {classLabel(state.weightClass)}. Nothing to pay yet: we&apos;ll text you once the
-            details are locked in, with how to pay.
+            {ARMS_LABEL[state.arms]} · {classLabel(state.weightClass)}.{" "}
+            {state.payPath ? <>Pay ${state.owing} now to lock in your spot.</> : <>Your entry is paid: you&apos;re locked in.</>}
           </p>
+          {state.payPath ? (
+            <p>
+              <Link href={state.payPath} className="btn btn-gold">
+                Pay ${state.owing} with PayPal or card <Arrow />
+              </Link>
+            </p>
+          ) : null}
           <p className="fine">Entered the wrong thing? Fill the form in again with the same mobile number and it updates.</p>
           <a className="ig-card" href={SITE.instagramUrl} target="_blank" rel="noreferrer">
             <Instagram />
@@ -50,7 +58,7 @@ export function OpenEntryForm() {
     <form className="form-card" onSubmit={submit} noValidate id="enter">
       <div className="form-title">
         <h3>Enter</h3>
-        <span>No payment yet</span>
+        <span>${OPEN.fee.one} one arm · ${OPEN.fee.both} both</span>
       </div>
       {err && !err.field ? (
         <div className="form-error" role="alert">
@@ -66,7 +74,7 @@ export function OpenEntryForm() {
       <div className="field" data-invalid={invalid("phone")}>
         <label htmlFor="o-phone">Mobile number</label>
         <input id="o-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="0412 345 678" required />
-        {fieldErr("phone") ?? <p className="field-hint">We text brackets, weigh-in times and payment details.</p>}
+        {fieldErr("phone") ?? <p className="field-hint">We text brackets and weigh-in times.</p>}
       </div>
 
       <div className="field" data-invalid={invalid("arms")}>

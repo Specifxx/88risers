@@ -19,7 +19,7 @@ import { type Backer, type Supermatch, listBackers, listSupermatches } from "@/l
 import { PRODUCTS } from "@/lib/shop";
 import { type LiveState, tvLive } from "@/lib/tv";
 import { SITE, formatId } from "@/lib/site";
-import { ARMS_LABEL, OPEN, bracketCounts, classLabel, openEntries } from "@/lib/rhodesOpen";
+import { ARMS_LABEL, OPEN, bracketCounts, classLabel, openEntries, openFee, openOwing, openPayPath } from "@/lib/rhodesOpen";
 import { MOMENT_ITEMS } from "@/lib/momentsConfig";
 import { getDb, oldDatabaseUrl, scrubDbError } from "@/lib/db";
 import { fmtBytes, storageReport } from "@/lib/storage";
@@ -42,6 +42,7 @@ import {
   openCheckin,
   setRequestedId,
   deleteOpenEntry,
+  setOpenPaid,
   addTodo,
   toggleTodo,
   deleteTodo,
@@ -1661,11 +1662,13 @@ function IgPanel({ ig, k }: { ig: IgStatus; k: string }) {
 async function RhodesOpen({ k, base }: { k: string; base: string }) {
   const entries = await openEntries();
   const counts = bracketCounts(entries);
+  const paid = entries.filter((e) => !openOwing(e)).length;
+  const takenCents = entries.reduce((n, e) => n + e.paid_cents, 0);
   return (
     <>
       <div className="panel">
         <h2 className="panel-title">
-          {OPEN.title} <small>{entries.length} ENTRIES · NO PAYMENT TAKEN</small>
+          {OPEN.title} <small>{entries.length} ENTRIES · {paid} PAID · ${(takenCents / 100).toFixed(0)} TAKEN</small>
         </h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Public page: <Link href="/rhodes-open" target="_blank">/rhodes-open ↗</Link> (marked as a preliminary draft). Download:{" "}
@@ -1703,6 +1706,7 @@ async function RhodesOpen({ k, base }: { k: string; base: string }) {
                 <th>Name</th>
                 <th>Arm</th>
                 <th>Class</th>
+                <th>Paid</th>
                 <th>Mobile</th>
                 <th>Riser</th>
                 <th>Contact</th>
@@ -1719,6 +1723,24 @@ async function RhodesOpen({ k, base }: { k: string; base: string }) {
                   </td>
                   <td>{ARMS_LABEL[e.arms]}</td>
                   <td>{classLabel(e.weight_class)}</td>
+                  <td>
+                    <form action={setOpenPaid} className="coin-paid">
+                      <input type="hidden" name="key" value={k} />
+                      <input type="hidden" name="id" value={e.id} />
+                      <input type="hidden" name="paid" value={openOwing(e) ? "1" : "0"} />
+                      {!openOwing(e) ? (
+                        <button className="pill paid-pill" title="Click to undo">${(e.paid_cents / 100).toFixed(0)} paid ✓</button>
+                      ) : (
+                        <>
+                          <span className="pill red">${openOwing(e)} owing</span>
+                          <button className="btn btn-sm btn-ghost" title={`Mark the $${openFee(e.arms)} as received (cash or transfer)`}>Mark paid</button>
+                          <a href={openPayPath(e)} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost" title="Text this link to them so they can pay online">
+                            Pay link
+                          </a>
+                        </>
+                      )}
+                    </form>
+                  </td>
                   <td>
                     <a href={`tel:${e.phone}`}>{prettyPhone(e.phone)}</a>
                   </td>
