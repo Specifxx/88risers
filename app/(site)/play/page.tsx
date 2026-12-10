@@ -68,32 +68,11 @@ export default async function PlayPage() {
           <p className="lede">
             One button. Jump the tables, win the grip fights, don&apos;t fall in the chalk pit. Play any minigame here once a day and logged-in
             Risers earn +{DAILY_GAME_COINS} coins. Every coin you grab in Pin Run is banked for new lions in the Lion Temple. All three levels are open: Level 2, Crimson Peak, has moving ledges, power-ups, lion abilities and real Risers as bosses; Level 3, The Arena, has a random Riser chasing you and throwing their signature moves at the level. Prefer a straight-up arm wrestle?{" "}
-            <a href="#race-to-the-pin">Play Race to the Pin</a>. New:{" "}
-            <a href="#meet-night">Meet Night</a>, a walk-around club meet.
+            <a href="#race-to-the-pin">Play Race to the Pin</a>.
           </p>
         </div>
       </section>
-      <section className="section" style={{ paddingTop: 16 }}>
-        <div className="wrap play-grid">
-          <PinRun loggedIn={!!me} best={mine[0]?.best ?? null} best2={mine2[0]?.best ?? null} best3={mine3[0]?.best ?? null} wallet={wallet} bosses={bossList} />
-          <div className="panel">
-            <PinRunBoards
-              boards={[
-                { label: "Lv.1 Lion Temple", rows: top, empty: "No scores yet. Claim the crown." },
-                { label: "Lv.2 Crimson Peak", rows: top2, empty: "No scores yet. Claim the crown." },
-                { label: "Lv.3 The Arena", rows: top3, empty: "No scores yet. Claim the crown." },
-              ]}
-            />
-            {!me ? (
-              <Link className="link-arrow" href="/account?next=/play">
-                Log in to post a score <span>→</span>
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" id="meet-night" style={{ paddingTop: 24 }}>
+      <section className="section" id="meet-night" style={{ paddingTop: 16 }}>
         <div className="wrap">
           <div className="section-head">
             <div>
@@ -112,6 +91,26 @@ export default async function PlayPage() {
               Play Meet Night
             </a>
             <span className="pill">New · Beta</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 24 }}>
+        <div className="wrap play-grid">
+          <PinRun loggedIn={!!me} best={mine[0]?.best ?? null} best2={mine2[0]?.best ?? null} best3={mine3[0]?.best ?? null} wallet={wallet} bosses={bossList} />
+          <div className="panel">
+            <PinRunBoards
+              boards={[
+                { label: "Lv.1 Lion Temple", rows: top, empty: "No scores yet. Claim the crown." },
+                { label: "Lv.2 Crimson Peak", rows: top2, empty: "No scores yet. Claim the crown." },
+                { label: "Lv.3 The Arena", rows: top3, empty: "No scores yet. Claim the crown." },
+              ]}
+            />
+            {!me ? (
+              <Link className="link-arrow" href="/account?next=/play">
+                Log in to post a score <span>→</span>
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
