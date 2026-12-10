@@ -10,6 +10,8 @@ export const OPEN = {
   weighIns: "On the day, at the venue",
   /** Cash to each class winner, each arm. */
   winnerCash: 100,
+  /** Taking entry fees online. Off for now: entering just registers, and nothing is paid on the site. */
+  payOnline: false,
   /** Entry fee in AUD: one arm, or both arms. */
   fee: { one: 40, both: 55 },
 };

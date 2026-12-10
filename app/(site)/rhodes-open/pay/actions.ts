@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { normalisePhone } from "@/lib/phone";
-import { openEntryByPhone, openEntryByToken, openOwing, openPayPath, openPaypalUrl } from "@/lib/rhodesOpen";
+import { OPEN, openEntryByPhone, openEntryByToken, openOwing, openPayPath, openPaypalUrl } from "@/lib/rhodesOpen";
 
 /** Finds the entry for a mobile number and opens its pay page. */
 export async function findOpenEntry(form: FormData) {
@@ -15,6 +15,7 @@ export async function findOpenEntry(form: FormData) {
 
 /** Sends the payer to PayPal with a freshly made link for what's still owed. */
 export async function payOpenEntry(form: FormData) {
+  if (!OPEN.payOnline) redirect("/rhodes-open");
   const e = await openEntryByToken(Number(form.get("e")), String(form.get("t") ?? ""));
   if (!e) redirect("/rhodes-open/pay?err=none");
   if (!openOwing(e)) redirect(openPayPath(e));

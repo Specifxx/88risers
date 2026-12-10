@@ -11,7 +11,7 @@ export type OpenState =
   | { status: "error"; message: string; field?: "name" | "phone" | "email" | "arms" | "weight_class" | "riser_id" | "adult" }
   | { status: "ok"; name: string; updated: boolean; arms: OpenArms; weightClass: string; owing: number; payPath: string | null };
 
-/** Registers (or updates) an entry for the Rhodes Open, then hands back the link to pay the entry fee. */
+/** Registers (or updates) an entry for the Rhodes Open (and, when online payment is on, hands back the pay link). */
 export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenState> {
   if (String(form.get("company") ?? "").trim()) return { status: "ok", name: "", updated: false, arms: "right", weightClass: "", owing: 0, payPath: null };
   const s = (k: string) => String(form.get(k) ?? "").trim();
@@ -51,7 +51,7 @@ export async function enterOpen(_prev: OpenState, form: FormData): Promise<OpenS
     );
     revalidatePath("/rhodes-open");
     const owing = openOwing({ arms, paid_cents: row.paid_cents });
-    return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, arms, weightClass, owing, payPath: owing ? openPayPath(row) : null };
+    return { status: "ok", name: name.split(" ")[0], updated: !row.inserted, arms, weightClass, owing, payPath: OPEN.payOnline && owing ? openPayPath(row) : null };
   } catch (err) {
     console.error("rhodes open entry failed", err);
     return { status: "error", message: "Something went wrong on our side. Try again, or DM us on Instagram." };

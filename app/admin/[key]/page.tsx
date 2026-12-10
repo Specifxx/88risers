@@ -1668,7 +1668,11 @@ async function RhodesOpen({ k, base }: { k: string; base: string }) {
     <>
       <div className="panel">
         <h2 className="panel-title">
-          {OPEN.title} <small>{entries.length} ENTRIES · {paid} PAID · ${(takenCents / 100).toFixed(0)} TAKEN</small>
+          {OPEN.title}{" "}
+          <small>
+            {entries.length} ENTRIES · {OPEN.payOnline ? "" : "ONLINE PAYMENT OFF · "}
+            {paid} PAID · ${(takenCents / 100).toFixed(0)} TAKEN
+          </small>
         </h2>
         <p className="muted" style={{ marginTop: 0 }}>
           Public page: <Link href="/rhodes-open" target="_blank">/rhodes-open ↗</Link> (marked as a preliminary draft). Download:{" "}
@@ -1734,9 +1738,11 @@ async function RhodesOpen({ k, base }: { k: string; base: string }) {
                         <>
                           <span className="pill red">${openOwing(e)} owing</span>
                           <button className="btn btn-sm btn-ghost" title={`Mark the $${openFee(e.arms)} as received (cash or transfer)`}>Mark paid</button>
-                          <a href={openPayPath(e)} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost" title="Text this link to them so they can pay online">
-                            Pay link
-                          </a>
+                          {OPEN.payOnline ? (
+                            <a href={openPayPath(e)} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost" title="Text this link to them so they can pay online">
+                              Pay link
+                            </a>
+                          ) : null}
                         </>
                       )}
                     </form>

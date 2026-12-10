@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ARMS_LABEL, OPEN, classLabel, openEntryByToken, openFee, openOwing } from "@/lib/rhodesOpen";
 import { findOpenEntry, payOpenEntry } from "./actions";
 
@@ -17,6 +18,7 @@ const ERRORS: Record<string, string> = {
 
 /** Pay the Rhodes Open entry fee online. */
 export default async function OpenPayPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!OPEN.payOnline) redirect("/rhodes-open");
   const sp = await searchParams;
   const e = await openEntryByToken(Number(sp.e), typeof sp.t === "string" ? sp.t : "");
   const err = typeof sp.err === "string" ? ERRORS[sp.err] : undefined;
