@@ -16,7 +16,7 @@ const NAV = [
   { href: "/tv", label: "TV" },
   { href: "/moments", label: "Moments" },
   { href: "/shop", label: "Shop" },
-  { href: "/affiliates", label: "Affiliates" },
+  { href: "/rhodes-open", label: "Compete" },
 ];
 /** Phone menu: everything. */
 const MENU = [

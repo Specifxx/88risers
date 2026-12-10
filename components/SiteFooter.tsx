@@ -43,6 +43,7 @@ export function SiteFooter() {
               <li><Link href="/moments">88 Moments</Link></li>
               <li><Link href="/affiliates">Affiliates</Link></li>
               <li><Link href="/supermatch">Supermatch</Link></li>
+              <li><Link href="/rhodes-open">Rhodes Open</Link></li>
               <li><Link href="/play">Pin Run</Link></li>
               <li><Link href="/rewards">Rewards</Link></li>
               <li><Link href="/account">Account</Link></li>
