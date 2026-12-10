@@ -520,7 +520,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v76";
+const MIGRATION_MARKER = "founders_v77";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -776,6 +776,22 @@ async function migrate(db: Db) {
          WHERE comp = 'rhodes-open-2027' AND lower(btrim(name)) = 'george lu' RETURNING id`,
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('open_george_80kg', $1)`, [`${moved.length} entry moved`]);
+    }
+    // Baylee Watts (#026) was also at the 6 Dec 2026 meet: same check-in Chalk (2) as everyone else.
+    const [baylee6] = await tx.query(`SELECT 1 FROM meta WHERE key = 'checkin_2026_12_06_baylee'`);
+    if (!baylee6) {
+      const { CHALK, awardRiserChalk, meetLabel, recordCheckin, seasonOf } = await import("./chalk");
+      const day = "2026-12-06";
+      const [meet] = await tx.query<{ id: number; day: string }>(`SELECT id, day::text AS day FROM meets WHERE day = $1::date`, [day]);
+      const [r] = await tx.query<{ id: number; account_id: number | null }>(
+        `SELECT id, account_id FROM pullers WHERE id = 26 AND lower(name) LIKE 'baylee%'`,
+      );
+      if (meet && r) {
+        if (r.account_id) await recordCheckin(tx, meet, r.account_id);
+        else
+          await awardRiserChalk(tx, r.id, seasonOf(day), CHALK.checkin, `Checked in at the ${meetLabel(day)} meet`, `checkin:${meet.id}`);
+      }
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('checkin_2026_12_06_baylee', $1)`, [r && meet ? "awarded" : "skipped"]);
     }
     const [katanaDone] = await tx.query(`SELECT 1 FROM meta WHERE key = 'top_prize_katana_v1'`);
     if (!katanaDone) {
