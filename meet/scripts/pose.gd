@@ -121,3 +121,13 @@ static func curl(fig: Node3D, t: float) -> void:
 		var elbow := sh + Vector3(sx * 0.04, -0.27, 0.03)
 		_aim(sk, side[0], side[1], elbow)
 		_aim(sk, side[1], side[2], elbow + Vector3(0, lerp(-0.25, 0.22, up), lerp(0.08, 0.2, up)))
+
+## Holding up whatever is in the right hand for everyone to see, with a little waggle.
+static func show(fig: Node3D, t: float) -> void:
+	start(fig, "Idle")
+	var sk := _reset(fig)
+	var sh := sk.get_bone_global_pose(sk.find_bone("upperarm_r")).origin
+	var rise: float = clampf(t * 5.0, 0.0, 1.0)
+	var elbow := sh + Vector3(-0.1, lerp(-0.25, 0.06, rise), lerp(0.03, 0.2, rise))
+	_aim(sk, "upperarm_r", "lowerarm_r", elbow)
+	_aim(sk, "lowerarm_r", "hand_r", elbow + Vector3(sin(t * 9.0) * 0.05 * rise, lerp(-0.2, 0.28, rise), 0.1))

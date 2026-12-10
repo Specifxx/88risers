@@ -136,6 +136,8 @@ func _run_gesture(dt: float) -> void:
 					Build.cyl(n, 0.09, 0.09, 0.06, Vector3(sx, 0.08, 0), Color(0.12, 0.12, 0.14), 10).rotation.z = PI / 2.0
 				Wear.hold(_figure, n, b, "Weight_" + b)
 				_weights.append(b)
+	elif _gesture == "show":
+		Pose.show(_figure, _gesture_t)
 	elif _gesture == "chalk":
 		Pose.chalk(_figure, _gesture_t)
 		if fmod(_gesture_t, 0.5) < dt:
@@ -224,17 +226,13 @@ func jump() -> void:
 
 ## Play a one-off movement: reaching for a snack, kneeling at a bag.
 func act(anim: String, seconds: float) -> void:
+	# Showing something off: lift the hand that is actually holding it.
+	if anim == "Interact" and Meet.worn["hand"] != "" and not riding and not sitting:
+		_hold = seconds
+		gesture("show", seconds)
+		return
 	_hold = seconds
 	Character.play(_figure, anim, true)
-	# This gesture lifts the left hand, so whatever is being shown off goes into it for the moment.
-	if anim == "Interact":
-		var sk: Skeleton3D = _figure.find_child("Skeleton3D", true, false)
-		var held: BoneAttachment3D = sk.get_node_or_null("Worn_hand") if sk else null
-		if held != null and sk.find_bone("hand_l") >= 0:
-			held.bone_name = "hand_l"
-			get_tree().create_timer(seconds + 0.2).timeout.connect(func():
-				if is_instance_valid(held):
-					held.bone_name = "hand_r")
 
 ## A slap, a shove, a swing of whatever you're holding. Nobody gets hurt. People do get cross.
 func slap() -> void:
