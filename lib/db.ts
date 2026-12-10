@@ -498,7 +498,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v70";
+const MIGRATION_MARKER = "founders_v71";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -734,6 +734,32 @@ async function migrate(db: Db) {
          WHERE a_id = 4 AND b_id = 1 AND settled_at IS NULL`,
       );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('sm_bhavya_harry_tbd', now()::text)`);
+    }
+    // 6 Dec 2026 club meet: check-in Chalk for the Risers who came. Linked accounts get a real
+    // check-in (attendance + invite bonus); Risers without an account hold the Chalk on their
+    // profile until they link one (same ref, so it's never doubled).
+    const [dec6Chalk] = await tx.query(`SELECT 1 FROM meta WHERE key = 'checkin_2026_12_06'`);
+    if (!dec6Chalk) {
+      const { CHALK, awardRiserChalk, meetLabel, newMeetCode, recordCheckin, seasonOf } = await import("./chalk");
+      const day = "2026-12-06";
+      await tx.query(
+        `INSERT INTO meets (day, code, open) VALUES ($1::date, $2, false) ON CONFLICT (day) DO NOTHING`,
+        [day, newMeetCode()],
+      );
+      const [meet] = await tx.query<{ id: number; day: string }>(`SELECT id, day::text AS day FROM meets WHERE day = $1::date`, [day]);
+      const ids = [1, 2, 3, 4, 5, 6, 7, 8, 16, 18, 20, 24, 28, 47, 69];
+      const risers = await tx.query<{ id: number; account_id: number | null }>(
+        `SELECT id, account_id FROM pullers WHERE id = ANY($1::int[])`,
+        [ids],
+      );
+      for (const r of risers) {
+        if (r.account_id) await recordCheckin(tx, meet, r.account_id);
+        else
+          await awardRiserChalk(tx, r.id, seasonOf(day), CHALK.checkin, `Checked in at the ${meetLabel(day)} meet`, `checkin:${meet.id}`);
+      }
+      await tx.query(`INSERT INTO meta (key, value) VALUES ('checkin_2026_12_06', $1)`, [
+        `${risers.length} of ${ids.length} Risers`,
+      ]);
     }
     // 6 Dec 2026 meet runs 5-8pm (was 5-7:30pm).
     const [dec6Eight] = await tx.query(`SELECT 1 FROM meta WHERE key = 'event_2026_12_06_8pm'`);
