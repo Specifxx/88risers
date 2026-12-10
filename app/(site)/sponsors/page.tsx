@@ -48,6 +48,7 @@ const SPONSORS: Sponsor[] = [
     what: "Supplements",
     perk: "Energy drinks & snacks at meets",
     detail: "Supp Station keeps the energy drinks and snacks flowing at our meets, and presents 88RisersTV.",
+    cta: { href: "https://suppstation.com.au", label: "Visit suppstation.com.au" },
   },
   {
     name: "Hoon Sik Dang",
