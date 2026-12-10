@@ -68,7 +68,8 @@ export default async function PlayPage() {
           <p className="lede">
             One button. Jump the tables, win the grip fights, don&apos;t fall in the chalk pit. Play any minigame here once a day and logged-in
             Risers earn +{DAILY_GAME_COINS} coins. Every coin you grab in Pin Run is banked for new lions in the Lion Temple. All three levels are open: Level 2, Crimson Peak, has moving ledges, power-ups, lion abilities and real Risers as bosses; Level 3, The Arena, has a random Riser chasing you and throwing their signature moves at the level. Prefer a straight-up arm wrestle?{" "}
-            <a href="#race-to-the-pin">Play Race to the Pin</a>.
+            <a href="#race-to-the-pin">Play Race to the Pin</a>. New:{" "}
+            <a href="#meet-night">Meet Night</a>, a walk-around club meet.
           </p>
         </div>
       </section>
@@ -88,6 +89,29 @@ export default async function PlayPage() {
                 Log in to post a score <span>→</span>
               </Link>
             ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="meet-night" style={{ paddingTop: 24 }}>
+        <div className="wrap">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">88 Risers Arcade</p>
+              <h2 className="display">
+                Meet <span className="gold-text">Night.</span>
+              </h2>
+            </div>
+            <p className="lede">
+              A Sunday evening at Rhodes. Walk around the meet, pull the founders, cause trouble, see what happens. Best on a laptop; works on
+              phones. First load is about 60 MB.
+            </p>
+          </div>
+          <div className="btn-row" style={{ alignItems: "center" }}>
+            <a className="btn btn-gold" href="/meet/index.html" target="_blank" rel="noopener">
+              Play Meet Night
+            </a>
+            <span className="pill">New · Beta</span>
           </div>
         </div>
       </section>
