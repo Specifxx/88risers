@@ -103,6 +103,9 @@ var worn := {"hand": "", "head": "", "body": ""}
 var bonds := {}                # riser id -> saved mind
 var beaten := {}               # riser id -> true
 var notes: Array = []          # [{spot, a, b}]
+var shared_notes: Array = []   # notes everybody has left, fetched from the club's site: [{spot, text, name}]
+var _notes_asked := 0
+var notes_online := false      # whether the club's site answered
 var visits := 0
 var wins := 0
 var losses := 0
@@ -166,6 +169,7 @@ var chalked := false           # hands chalked for the next pull
 var straps: Array = []         # ids of the people whose straps are in your pocket
 
 func _ready() -> void:
+	fetch_notes.call_deferred()
 	_action("forward", [KEY_W, KEY_UP])
 	_action("back", [KEY_S, KEY_DOWN])
 	_action("left", [KEY_A])
@@ -603,3 +607,63 @@ func dare_void(id: String) -> void:
 		if d["arg"] == id and not d["done"]:
 			d["void"] = true
 	changed.emit()
+
+# --- Notes everybody can read ----------------------------------------------------------------------
+# Kept on the club's website, so what one player leaves at a lantern the next player finds there.
+
+func _notes_base() -> String:
+	if OS.has_feature("web"):
+		var o = JavaScriptBridge.eval("window.location.origin", true)
+		return str(o) if o != null else ""
+	return OS.get_environment("MEET_NOTES_ORIGIN")
+
+## Ask the site for everyone's notes. Quietly does nothing when there is no site to ask.
+func fetch_notes() -> void:
+	var base := _notes_base()
+	if base == "" or Time.get_ticks_msec() - _notes_asked < 20000 and _notes_asked > 0:
+		return
+	_notes_asked = Time.get_ticks_msec()
+	var rq := HTTPRequest.new()
+	rq.timeout = 10.0
+	add_child(rq)
+	rq.request_completed.connect(func(_res: int, code: int, _h: PackedStringArray, body: PackedByteArray):
+		rq.queue_free()
+		if code != 200:
+			return
+		var data = JSON.parse_string(body.get_string_from_utf8())
+		if data is Dictionary and data.get("notes") is Array:
+			shared_notes = []
+			for n in data["notes"]:
+				if n is Dictionary and n.has("text") and n.has("spot"):
+					shared_notes.append({"spot": int(n["spot"]), "text": str(n["text"]).left(160), "name": str(n.get("name", "")).left(24)})
+			notes_online = true)
+	if rq.request(base + "/api/meet/notes") != OK:
+		rq.queue_free()
+
+## Leave a note for everybody. `done` is called with "" when it is up, or with why it was not.
+func post_note(spot: int, text: String, done: Callable) -> void:
+	var base := _notes_base()
+	if base == "":
+		done.call("offline")
+		return
+	var rq := HTTPRequest.new()
+	rq.timeout = 10.0
+	add_child(rq)
+	rq.request_completed.connect(func(_res: int, code: int, _h: PackedStringArray, body: PackedByteArray):
+		rq.queue_free()
+		if code == 200 or code == 201:
+			shared_notes.push_front({"spot": spot, "text": text, "name": player_name})
+			notes_online = true
+			done.call("")
+			return
+		var why := "offline"
+		var data = JSON.parse_string(body.get_string_from_utf8())
+		if data is Dictionary and data.has("error"):
+			why = str(data["error"]).left(120)
+		elif code == 429:
+			why = "That's enough notes for now. Try again later."
+		done.call(why))
+	var payload := JSON.stringify({"spot": spot, "text": text, "name": player_name})
+	if rq.request(base + "/api/meet/notes", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload) != OK:
+		rq.queue_free()
+		done.call("offline")
