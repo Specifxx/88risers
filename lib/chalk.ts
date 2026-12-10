@@ -185,8 +185,13 @@ export async function chalkboard(season = currentSeason(), limit = 50) {
   return db.query<BoardRow>(
     `SELECT handle, riser_id, display_name, frame, badge, chalk, meets FROM (
        SELECT a.handle, NULL::int AS riser_id, a.display_name, s.frame, coalesce(s.badge, false) AS badge, t.chalk, t.last_id,
-              (SELECT count(*)::int FROM checkins c JOIN meets m ON m.id = c.meet_id
-               WHERE c.account_id = a.id AND m.day BETWEEN $3::date AND $4::date) AS meets
+              (SELECT count(*)::int FROM (
+                 SELECT c.meet_id FROM checkins c JOIN meets m ON m.id = c.meet_id
+                 WHERE c.account_id = a.id AND m.day BETWEEN $3::date AND $4::date
+                 UNION
+                 SELECT substr(x.ref, 9)::int FROM chalk_tx x
+                 WHERE x.account_id = a.id AND x.season = $1 AND x.ref ~ '^checkin:[0-9]+$'
+               ) d) AS meets
        FROM (
          SELECT account_id, sum(amount)::int AS chalk, max(id) AS last_id
          FROM chalk_tx WHERE season = $1 AND account_id IS NOT NULL GROUP BY account_id HAVING sum(amount) > 0
@@ -194,7 +199,9 @@ export async function chalkboard(season = currentSeason(), limit = 50) {
        JOIN accounts a ON a.id = t.account_id
        LEFT JOIN account_style s ON s.account_id = a.id
        UNION ALL
-       SELECT NULL::text, p.id, p.name, NULL::text, false, t.chalk, t.last_id, 0
+       SELECT NULL::text, p.id, p.name, NULL::text, false, t.chalk, t.last_id,
+              (SELECT count(DISTINCT x.ref)::int FROM chalk_tx x
+               WHERE x.puller_id = p.id AND x.account_id IS NULL AND x.season = $1 AND x.ref ~ '^checkin:[0-9]+$')
        FROM (
          SELECT puller_id, sum(amount)::int AS chalk, max(id) AS last_id
          FROM chalk_tx WHERE season = $1 AND account_id IS NULL AND puller_id IS NOT NULL GROUP BY puller_id HAVING sum(amount) > 0
