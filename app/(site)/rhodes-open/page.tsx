@@ -7,7 +7,7 @@ import { SITE } from "@/lib/site";
 import { ChampionCardClip } from "@/components/ChampionCardClip";
 
 /** Served from cache; regenerated at most once a minute, or right after someone enters. */
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 export const metadata: Metadata = {
   title: "Rhodes Open 2027",

@@ -18,7 +18,7 @@ import { SITE, formatId } from "@/lib/site";
 import { ChampionCardClip } from "@/components/ChampionCardClip";
 
 /** Served from cache; regenerated at most once a minute, or immediately after admin edits. */
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 /** Ticker slot for the club sponsor: the logo on the dark band, plain text on the red one. */
 const SPONSOR = "Sponsored by Supp Station";

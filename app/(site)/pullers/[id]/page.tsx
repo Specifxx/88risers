@@ -13,7 +13,7 @@ import { formatId } from "@/lib/site";
 import { videoEmbed } from "@/lib/video";
 
 /** Served from cache; regenerated at most once a minute, or immediately after admin edits. */
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 // Pages are generated on first visit, then cached.
 export function generateStaticParams() {

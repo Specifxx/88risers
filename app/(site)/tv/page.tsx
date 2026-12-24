@@ -12,7 +12,7 @@ import { tvLive } from "@/lib/tv";
 import { liveEmbed } from "@/lib/video";
 
 /** Served from cache; regenerated at most once a minute, or immediately after admin edits. */
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 export const metadata: Metadata = {
   title: "88RisersTV",
@@ -56,8 +56,8 @@ export default async function TvPage() {
         </div>
       </section>
 
-      {/* Re-check once a minute so the screen flips to the live feed when a match starts. */}
-      <LiveRefresh seconds={60} />
+      {/* Re-check every 5 minutes so the screen flips to the live feed when a match starts. */}
+      <LiveRefresh seconds={300} idleMinutes={60} />
       <section className="section tv-live-section">
         <div className="wrap">
           {feed ? (

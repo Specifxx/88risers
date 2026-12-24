@@ -7,7 +7,7 @@ import { chalkboard, chalkSettings, currentSeason, seasonEndLabel } from "@/lib/
 import { getClubStats, listPullers } from "@/lib/data";
 import { formatId } from "@/lib/site";
 
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 export const metadata: Metadata = {
   title: "Riser Database",

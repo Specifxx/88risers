@@ -116,7 +116,7 @@ export default async function SupermatchPage() {
             <Fighter p={b} side="b" winner={m.winner_id} odds={odds.b} live={!m.winner_id} />
           </div>
 
-          {open ? <LiveRefresh seconds={20} /> : null}
+          {open ? <LiveRefresh seconds={45} /> : null}
           <div className="sm-split" aria-label={`Crowd: ${pctA}% ${a.name}, ${100 - pctA}% ${b.name}`}>
               <div className="sm-split-bar">
                 <span style={{ width: `${pctA}%` }} />

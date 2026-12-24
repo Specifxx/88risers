@@ -6,7 +6,7 @@ import { fmtDay, fmtDayNum, fmtMonth, fmtShortDate, fmtTime } from "@/lib/schedu
 import { SITE } from "@/lib/site";
 
 /** Served from cache; regenerated at most once a minute, or immediately after admin edits. */
-export const revalidate = 60;
+export const revalidate = 3600; // hourly: each rebuild wakes the database (edits revalidate their pages straight away)
 
 export const metadata: Metadata = {
   title: "Events",
