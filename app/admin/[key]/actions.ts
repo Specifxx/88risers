@@ -16,6 +16,7 @@ import { CHALK, awardChalk, currentSeason, meetLabel, newMeetCode, recordCheckin
 import { liveEmbed, videoEmbed } from "@/lib/video";
 import { saveLiveSettings } from "@/lib/tv";
 import { mailConfigured, mailStatus, sendClubMail } from "@/lib/mail";
+import { SMS_MAX, sendTexts, smsConfigured } from "@/lib/sms";
 import { createResetToken, hashPassword } from "@/lib/auth";
 import { grant, itemById } from "@/lib/coins";
 import { fmtOdds, oddsOf, payoutAt } from "@/lib/odds";
@@ -129,6 +130,61 @@ export async function deleteRegistration(form: FormData) {
     if (reg?.photo_id && !reg.puller_id) await deletePhotos(tx, [reg.photo_id]);
   });
   done(key, "registrations", "Registration deleted.");
+}
+
+/* ─────────── Texts ─────────── */
+
+export interface TextReport {
+  sent: number;
+  problems: { id: number; name: string; error: string }[];
+  /** Registration ids that definitely weren't texted and can be tried again. */
+  retry: number[];
+  error?: string;
+}
+
+/** Texts the chosen registrations from the club number. Consent is re-checked here, not trusted from the page. */
+export async function textRegistrations(key: string, ids: number[], text: string): Promise<TextReport> {
+  assertAdmin(key);
+  if (!Array.isArray(ids) || !ids.every(Number.isInteger) || typeof text !== "string") throw new Error("Bad request");
+  const none = (error: string): TextReport => ({ sent: 0, problems: [], retry: ids, error });
+  const message = text.trim();
+  if (!smsConfigured()) return none("Texting isn't set up on this site yet.");
+  if (!message || message.length > SMS_MAX) return none(`Write a message of up to ${SMS_MAX} characters.`);
+
+  let people: { id: number; name: string; phone: string }[];
+  const db = await getDb();
+  try {
+    people = await db.query(
+      `SELECT id, name, phone FROM registrations WHERE id = ANY($1::int[]) AND sms_consent AND status <> 'archived' ORDER BY id`,
+      [ids],
+    );
+  } catch (err) {
+    return none(friendly(err));
+  }
+  if (!people.length) return none("None of those people can be texted. Refresh the page and pick again.");
+
+  const results = await sendTexts(people, message);
+  const stopped = results.filter((r) => r.status === "stopped").map((r) => r.id);
+  if (stopped.length) {
+    try {
+      await db.query(`UPDATE registrations SET sms_consent = false, updated_at = now() WHERE id = ANY($1::int[])`, [stopped]);
+    } catch (err) {
+      // The texts are already out, so still report them; Twilio keeps blocking these people anyway.
+      console.error("saving STOP opt-outs failed", err);
+    }
+  }
+  revalidatePath("/admin/[key]", "page");
+  return {
+    sent: results.filter((r) => r.status === "sent").length,
+    problems: results
+      .filter((r) => r.status !== "sent")
+      .map((r) => ({
+        id: r.id,
+        name: r.name,
+        error: r.status === "unsure" ? `${r.error}. It may have been sent, so check Twilio before trying again.` : (r.error ?? "Not sent"),
+      })),
+    retry: results.filter((r) => r.status === "failed").map((r) => r.id),
+  };
 }
 
 /* ─────────── Pullers ─────────── */

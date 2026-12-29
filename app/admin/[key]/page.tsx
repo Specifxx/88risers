@@ -11,6 +11,7 @@ import { getClubStats, listEvents, listPullers, listRecentMatches, listReels, li
 import { prettyPhone } from "@/lib/phone";
 import { fmtShortDate, toSydneyInput } from "@/lib/schedule";
 import { mailStatus } from "@/lib/mail";
+import { SMS_FOOTER, SMS_MAX, smsConfigured } from "@/lib/sms";
 import { type AdminAccount, type AdminRedemption, STORE, adminAccounts, adminRedemptions, itemById } from "@/lib/coins";
 import { type Giveaway, getGiveaway } from "@/lib/giveaway";
 import { type CompResult, allResults, placeLabel } from "@/lib/results";
@@ -81,9 +82,12 @@ import {
   movePhotos,
   importOldDatabase,
 } from "./actions";
+import { SmsComposer } from "./SmsComposer";
 import { ConfirmButton, CopyButton, ImageInput } from "./ui";
 
 export const dynamic = "force-dynamic";
+// Texting the whole list happens inside one server action.
+export const maxDuration = 300;
 
 export const metadata: Metadata = {
   title: "HQ",
@@ -93,6 +97,7 @@ export const metadata: Metadata = {
 
 const TABS = [
   ["registrations", "Registrations"],
+  ["texts", "Texts"],
   ["pullers", "Pullers"],
   ["matches", "Matches"],
   ["events", "Events"],
@@ -229,6 +234,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
         {tab === "registrations" ? (
           <Registrations regs={regs} k={k} base={base} filter={filter} nextId={stats.next_id} waived={await safe("Waivers", signedWaiverPhones(), new Set<string>())} />
         ) : null}
+        {tab === "texts" ? <Texts regs={regs} k={k} to={typeof sp.to === "string" ? Number(sp.to) : null} /> : null}
         {tab === "waivers" ? await guarded("Waivers", () => Waivers({ q: typeof sp.q === "string" ? sp.q : "", base })) : null}
         {tab === "pullers" ? <Pullers pullers={pullers} accts={accts} results={results} k={k} nextId={stats.next_id} /> : null}
         {tab === "matches" ? <Matches matches={matches} pullers={pullers} events={events} k={k} /> : null}
@@ -252,6 +258,37 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
   );
 }
 
+/* ─────────── Texts ─────────── */
+
+const canText = (r: { sms_consent: boolean; status: string }) => r.sms_consent && r.status !== "archived";
+
+function Texts({ regs, k, to }: { regs: Awaited<ReturnType<typeof listRegistrations>>; k: string; to: number | null }) {
+  const people = regs
+    .filter(canText)
+    .map((r) => ({ id: r.id, name: r.name, phone: prettyPhone(r.phone), tag: r.status === "puller" ? `Riser ${formatId(r.puller_id!)}` : r.status }));
+  const optedOut = regs.filter((r) => !r.sms_consent && r.status !== "archived").length;
+  const ready = smsConfigured();
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>Texts</h1>
+          <p className="muted">
+            Text people who registered, from the club number{ready ? ` (${prettyPhone(process.env.TWILIO_FROM!.trim())})` : ""}. Archived people
+            are left out{optedOut ? `, and so are ${optedOut} who opted out` : ""}. Replies show in Twilio, not here.
+          </p>
+        </div>
+      </div>
+      {ready ? null : (
+        <div className="flash bad">
+          <b>Texting isn&apos;t set up yet.</b> Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM in Vercel, then redeploy.
+        </div>
+      )}
+      <SmsComposer k={k} people={people} initial={to ? [to] : []} footer={SMS_FOOTER} max={SMS_MAX} ready={ready} />
+    </>
+  );
+}
+
 /* ─────────── Registrations ─────────── */
 
 function Registrations({
@@ -270,7 +307,8 @@ function Registrations({
   waived: Set<string>;
 }) {
   const shown = regs.filter((r) => (filter === "all" ? true : filter === "active" ? r.status !== "archived" : r.status === filter));
-  const textable = regs.filter((r) => r.sms_consent && r.status !== "archived");
+  const textable = regs.filter(canText);
+  const clubSms = smsConfigured();
   return (
     <>
       <div className="admin-head">
@@ -355,7 +393,7 @@ function Registrations({
                 </div>
                 <div className="reg-meta">
                   <a href={`tel:${r.phone}`}>{prettyPhone(r.phone)}</a>
-                  <a href={`sms:${r.phone}`}>Text</a>
+                  {clubSms && canText(r) ? <Link href={`${base}?tab=texts&to=${r.id}`}>Text</Link> : <a href={`sms:${r.phone}`}>Text</a>}
                   {r.instagram ? (
                     <a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">
                       @{r.instagram}

@@ -18,6 +18,7 @@ Open `https://<site>/admin/<ADMIN_KEY>`. Anyone with the link is an admin, so sh
 | Tab | What you can do |
 | --- | --- |
 | Registrations | See sign-ups with photo, tap to call or text, copy every number at once or export a CSV for your SMS tool, add private notes, mark as texted, archive, delete. **Add to database** turns a registrant into a puller with the next Riser ID (or one you choose). |
+| Texts | Text everyone, or just the people you pick, from the club's Twilio number (not a personal phone). Only registrations with consent are listed; anyone who replies STOP is dropped the next time you text them. Needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` in Vercel (Production only). |
 | Pullers | Edit name, nickname, title, bio, weight class, arm, Instagram; upload a headshot and a champion card image; hide from the site; renumber (matches follow). |
 | Matches | Record winner/loser, event, arm, round, weight class, score, video link (YouTube, Instagram reel, TikTok, Google Drive or .mp4), title match. Elo updates for both pullers. Editing or deleting a match replays every rating from scratch. |
 | Events | Publish tournaments, socials and other events. An event of type *Table time* on a first Sunday replaces that month's auto-generated session, which is how you move, rename or cancel one. |

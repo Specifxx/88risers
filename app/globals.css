@@ -4083,6 +4083,16 @@ button.product-media:focus-visible .product-zoom {
   color: var(--gold);
   text-decoration: none;
 }
+.sms-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 18px;
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
 .reg-note {
   display: flex;
   gap: 6px;
