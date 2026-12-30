@@ -1,56 +1,101 @@
-# 88 Risers — Arm Wrestling Club
+# 88 Risers arm wrestling club
 
-Website for 88 Risers, a social arm wrestling club in Rhodes, NSW. We're looking for the 88th Riser.
+This is the website for 88 Risers, a social arm wrestling club in Rhodes, NSW. The club calls its members Risers and is looking for the 88th.
 
-- **Landing page** (`/`) — the club, the 88-seat member grid, champion cards, next table time with countdown, leaderboard, founders, registration, Instagram, FAQ.
-- **Register** (`/join`) — name, mobile, photo (resized in the browser), optional Instagram. No accounts. Re-registering with the same number updates the entry.
-- **Riser Database** (`/pullers`, `/pullers/8`) — every puller has a permanent Riser ID. Profiles show Elo, rating tier, W–L (by arm), titles, an Elo history chart and match history with embedded videos.
-- **88RisersTV** (`/tv`) — the club's reels as a TV channel: featured player, channel guide, every episode. Reels are added in the admin.
-- **Events** (`/events`, `/events/<slug>`) — the first-Sunday table time is generated automatically; tournaments and socials are added by admins. Past events show results with videos. `/api/calendar` serves an `.ics` file.
-- **Accounts & coins** (`/account`, `/supermatch`, `/rewards`) — free member accounts (username + password). 88Risers coins are free play money: 25 to start, earned by calling supermatches (stakes pay out at the odds locked in when the bet was placed; the less-backed puller is priced higher) and the first Pin Run each day, spent on card frames, titles, the lion badge, club perks and giveaway entries. Coins can't be bought or cashed out.
-- **Pin Run** (`/play`) — a one-button arm wrestling platformer with a high-score table.
-- **Admin** (`/admin/<ADMIN_KEY>`) — a private link, no sign-in.
+- [Public pages](#public-pages)
+- [Admin page](#admin-page)
+- [Run the site on your computer](#run-the-site-on-your-computer)
+- [Deploy on Vercel](#deploy-on-vercel)
+- [Set up texting](#set-up-texting)
+- [How the site works](#how-the-site-works)
 
-## Admin dashboard
+## Public pages
 
-Open `https://<site>/admin/<ADMIN_KEY>`. Anyone with the link is an admin, so share it only with organisers. To revoke it, change `ADMIN_KEY` in Vercel and redeploy.
+| Page | What it does |
+| --- | --- |
+| `/` | Introduces the club, the 88 member places, the next table time, the founders, and the FAQ. |
+| `/join` | Registers a person with a name, a mobile number, and a photo. They don't need an account. If they register again with the same number, the site updates their entry. |
+| `/pullers` | Lists the Riser Database. Each Riser has a permanent ID and a profile, for example `/pullers/8`. A profile shows Chalk, win and loss records, results, and match videos. |
+| `/events` | Lists events. The site adds a table time on the first Sunday of each month. Calendar apps can subscribe to `/api/calendar`. |
+| `/tv` | Plays 88RisersTV, the club's reels and live streams. |
+| `/chalk` | Shows the season table. Risers earn Chalk, the club's season points, when they attend meets and compete. |
+| `/supermatch` | Lets members use coins to pick the winner of a club match. |
+| `/rewards` | Lets members spend coins on card frames, titles, club perks, and giveaway entries. |
+| `/play` | Runs the arcade games Pin Run and Race to the Pin. |
+| `/account` | Creates a member account with a username and a password. |
+| `/log` | Holds a member's training log. |
+| `/shop` | Sells club gear through PayPal. |
+| `/moments` | Takes orders for 88 Moments, artwork made from event photos. |
+| `/rhodes-open` | Takes entries for the Rhodes Open 2027 tournament. |
+| `/waiver` | Collects signed liability waivers. |
+| `/affiliates` | Gives people a discount code to share. They earn a commission on each sale. |
+
+Coins are play money. Each member starts with 25. Nobody can buy coins or cash them out.
+
+## Admin page
+
+Open `https://<your-domain>/admin/<ADMIN_KEY>`. The page has no login, so anyone with the link is an admin. Share it only with organisers. To block an old link, change `ADMIN_KEY` in Vercel and redeploy.
 
 | Tab | What you can do |
 | --- | --- |
-| Registrations | See sign-ups with photo, tap to call or text, copy every number at once or export a CSV for your SMS tool (only text rows where `ok_to_text` is yes), add private notes, mark as texted, archive, delete. **Add to database** turns a registrant into a puller with the next Riser ID (or one you choose). |
-| Texts | Text everyone, or the people you pick, from the club's Twilio number. The list leaves out archived people and anyone marked as opted out. The tab shows the last 20 sends. The site doesn't send the same message to the same person twice within 24 hours. See [Set up texting](#set-up-texting). |
-| Pullers | Edit name, nickname, title, bio, weight class, arm, Instagram; upload a headshot and a champion card image; hide from the site; renumber (matches follow). |
-| Matches | Record winner/loser, event, arm, round, weight class, score, video link (YouTube, Instagram reel, TikTok, Google Drive or .mp4), title match. Elo updates for both pullers. Editing or deleting a match replays every rating from scratch. |
-| Events | Publish tournaments, socials and other events. An event of type *Table time* on a first Sunday replaces that month's auto-generated session, which is how you move, rename or cancel one. |
-| 88RisersTV | Paste Instagram reel links (or YouTube Shorts / TikTok) with a title, caption and date. They play on `/tv`; the lowest order number (then newest) is the featured broadcast. Hide or remove any time. |
-| Shop | Everyone who registered interest in a concept product: counts per product, name, mobile (tap to call or text) and size/notes. Mark contacted or remove. Each one is also emailed to the club once `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set. |
-| Coins | Run supermatches (create, edit, settle the result to pay out coins, cancel with stake refunds), draw giveaway winners, check reward codes, and manage member accounts (adjust coins, reset passwords). |
+| Registrations | Review the people who registered. Add notes, archive or delete entries, copy phone numbers, or export a CSV. **Add to database** makes someone a Riser and gives them an ID. |
+| Texts | Text everyone, or the people you pick, from the club's Twilio number. See the last 20 sends. [Set up texting](#set-up-texting) first. |
+| Pullers | Add and edit Risers, photos, champion cards, and competition results. Link a Riser to a member account. |
+| Matches | Record, edit, or delete matches. |
+| Events | Publish events. To move, rename, or cancel a monthly table time, add a *Table time* event on that first Sunday. |
+| 88RisersTV | Add, edit, hide, or remove reels. Set the live stream. |
+| Shop | See orders, product interest, and what the club owes affiliates. |
+| Coins | Run supermatches and giveaways, check reward codes, adjust coins, and reset member passwords. |
+| Chalk | Open check-in for a meet, set a podium, adjust Chalk, and change the season prizes. |
+| Training logs | Read and export the logs that members write. |
+| Rhodes Open | See entries, mark them as paid, or remove them. |
+| 88 Moments | Track artwork orders. |
+| Meet notes | Hide or show notes from meets. |
+| Waivers | Search the signed waivers. |
+| Database | See how much space the data uses and remove data that the site no longer needs. |
 
-Registration photos and phone numbers are only visible through the admin link. A registrant's photo becomes public once they're added to the database (it's their profile photo).
+If you use the CSV with another texting tool, text only the people with `yes` under `ok_to_text`.
 
-## Ratings
+Only admins can see phone numbers. A registration photo stays private until you add the person to the Riser Database. After that, the photo appears on their public profile.
 
-Elo, everyone starts at 1000, K = 32. Tiers: Prospect (<950), Riser (950+), Contender (1050+), Challenger (1150+), Elite (1250+), Champion (1350+). Ratings are marked provisional for the first 5 matches. See `lib/elo.ts` to tune.
+## Run the site on your computer
 
-## Develop
+You need Node 22.6 or later.
 
-```bash
-npm install
-npm run dev
-```
+1. Install the packages with `npm install`.
+2. Start the site with `npm run dev`.
+3. Open http://localhost:3000 for the public site, or http://localhost:3000/admin/dev-admin for the admin page.
 
-Open http://localhost:3000 and http://localhost:3000/admin/dev-admin. Without `DATABASE_URL` the app uses PGlite (Postgres in WebAssembly) stored in `./.data/`; delete that folder to reset. The schema is created and the eight founders (#001–#008) are seeded automatically on first run.
+You don't need a database server. If `DATABASE_URL` isn't set, the site stores its data in `.data/` with PGlite, a version of Postgres that runs inside Node. To start again with a new database, stop the site and delete `.data/`.
 
-You need Node 22.6 or later. `npm test` runs the texting tests. It never sends a real text.
+To change a setting, copy the variable from `.env.example` to a new file named `.env.local`. Git ignores `.env.local`, so keep secrets there and never in `.env.example`.
+
+Run these checks before you push:
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | The texting code. It never sends a real text. |
+| `npm run typecheck` | The TypeScript types. |
+| `npm run build` | The production build. |
 
 ## Deploy on Vercel
 
-1. Import this repository as a Vercel project (or connect it to the existing `88-risers` project).
-2. **Storage → Create Database → Neon (Postgres)** and connect it to the project. This sets `DATABASE_URL`. (Any Postgres works: Supabase, Railway, etc.)
-3. **Settings → Environment Variables**: add `ADMIN_KEY` (long and random, e.g. `openssl rand -base64 24 | tr -d '/+='`). The public address (www.88risers.com, used for the sitemap and link previews) is set in `lib/site.ts`.
-4. Deploy. Tables are created on the first request.
+1. Import this repository as a Vercel project.
+2. Under **Storage**, create a Neon Postgres database and connect it to the project. Vercel then sets `DATABASE_URL`.
+3. Under **Storage**, create a Blob store and connect it to the project. If you skip this step, photos go in the database and use its space.
+4. Under **Settings**, open **Environment Variables** and add `ADMIN_KEY`. Use a long random value, for example the output of `openssl rand -base64 24 | tr -d '/+='`.
+5. Add any optional variables that you need from the table below.
+6. Deploy the site. It creates its own tables, so you don't need to run any SQL.
+7. Open `https://<your-domain>/admin/<ADMIN_KEY>` and save the link on each organiser's phone.
 
-Bookmark `https://<your-domain>/admin/<ADMIN_KEY>` on the organisers' phones.
+| Optional variable | What it does |
+| --- | --- |
+| `GMAIL_USER` and `GMAIL_APP_PASSWORD` | Let the site send email, such as shop notifications. |
+| `MAIL_TO` | Changes the address that receives club notifications. |
+| `PREVIEW_DATABASE_URL` | Gives preview sites their own database. Without it, a preview uses temporary data. A preview never uses the live database. |
+| The four `TWILIO_` variables | Turn on texting. See [Set up texting](#set-up-texting). |
+
+The site's public address is in `lib/site.ts`.
 
 ## Set up texting
 
@@ -84,16 +129,20 @@ To get texts again, the person must text START to the club number and then regis
 
 "Handed to Twilio" means that Twilio accepted the text. To see if it arrived, check the message log in Twilio.
 
-## Stack
+## How the site works
 
-Next.js 16 (App Router, server actions), React 19, plain CSS, `postgres` driver. Photos are stored in Postgres, so there's no separate file storage to configure.
+The site uses Next.js 16 with the App Router and server actions, React 19, plain CSS, and the `postgres` driver.
 
-Public pages are cached by Vercel and regenerated in the background at most once a minute; every admin change refreshes them immediately. If the database is briefly unavailable (Neon's free tier sleeps when idle), visitors keep seeing the cached pages, and database calls retry automatically.
+**Caching.** Vercel caches most public pages and rebuilds each one at most once a minute. When an admin saves a change, the site refreshes the pages straight away. If the database is down for a short time, visitors still see the cached pages.
 
-```
-app/(site)/        public pages
-app/admin/[key]/   admin dashboard + server actions
-app/api/           photos, calendar (.ics), CSV export
-components/        UI (Slab = cased-card component with holo tilt)
-lib/               db (schema + seed), data queries, Elo, schedule, phone parsing
-```
+**Database updates.** The table definitions and one-time data steps are in `lib/db.ts`. If you change either, increase the number in `MIGRATION_MARKER`. The site then runs the whole setup again the next time it connects. Write each step so that a second run changes nothing.
+
+**Ratings.** The site calculates an Elo rating, a score based on who beat whom, for each Riser. No page shows it at the moment. When you edit or delete a match, the site recalculates every rating. The settings are in `lib/elo.ts`.
+
+| Folder | What it holds |
+| --- | --- |
+| `app/(site)/` | The public pages |
+| `app/admin/[key]/` | The admin page and its server actions |
+| `app/api/` | Photos, the calendar, the CSV export, and other endpoints |
+| `components/` | Shared interface components |
+| `lib/` | The database, queries, and club rules |
