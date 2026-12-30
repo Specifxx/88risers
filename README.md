@@ -74,7 +74,7 @@ Run these checks before you push:
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | The texting code. It never sends a real text. |
+| `npm test` | The texting code and the Chalk awards. It never sends a real text. |
 | `npm run typecheck` | The TypeScript types. |
 | `npm run build` | The production build. |
 
