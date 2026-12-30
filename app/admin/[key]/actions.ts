@@ -11,7 +11,7 @@ import { deletePhotos, movePhotosToBlob, savePhoto, photoUrl } from "@/lib/photo
 import { cleanUpStorage, deletePhotoIfUnused, fmtBytes } from "@/lib/storage";
 import { fromSydneyInput } from "@/lib/schedule";
 import { setGiveawayDrawAt } from "@/lib/giveaway";
-import { awardResultsChalk } from "@/lib/results";
+import { awardResultsChalk, redoMatchChalk } from "@/lib/results";
 import { CHALK, awardChalk, currentSeason, meetLabel, newMeetCode, recordCheckin, saveChalkSettings, seasonOf, sydneyToday } from "@/lib/chalk";
 import { liveEmbed, videoEmbed } from "@/lib/video";
 import { saveLiveSettings } from "@/lib/tv";
@@ -265,11 +265,13 @@ export async function saveMatch(form: FormData) {
         str(form, "notes"),
       ];
       if (id) {
+        const [prev] = await tx.query<{ winner_id: number; loser_id: number }>(`SELECT winner_id, loser_id FROM matches WHERE id = $1 FOR UPDATE`, [id]);
         await tx.query(
           `UPDATE matches SET event_id=$1, played_on=coalesce($2::date, played_on), arm=$3, round=$4, weight_class=$5,
              score=$6, winner_id=$7, loser_id=$8, video_url=$9, is_title_match=$10, notes=$11 WHERE id=$12`,
           [...vals, id],
         );
+        if (prev && (prev.winner_id !== winner || prev.loser_id !== loser)) await redoMatchChalk(tx, id, [winner, loser]);
       } else {
         await tx.query(
           `INSERT INTO matches (event_id, played_on, arm, round, weight_class, score, winner_id, loser_id, video_url, is_title_match, notes)
