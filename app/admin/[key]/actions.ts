@@ -265,13 +265,15 @@ export async function saveMatch(form: FormData) {
         str(form, "notes"),
       ];
       if (id) {
-        const [prev] = await tx.query<{ winner_id: number; loser_id: number }>(`SELECT winner_id, loser_id FROM matches WHERE id = $1 FOR UPDATE`, [id]);
-        await tx.query(
+        // the details that decide a supermatch's Chalk
+        const paidOn = `winner_id, loser_id, round, played_on::text AS played_on`;
+        const before = await tx.query(`SELECT ${paidOn} FROM matches WHERE id = $1 FOR UPDATE`, [id]);
+        const after = await tx.query(
           `UPDATE matches SET event_id=$1, played_on=coalesce($2::date, played_on), arm=$3, round=$4, weight_class=$5,
-             score=$6, winner_id=$7, loser_id=$8, video_url=$9, is_title_match=$10, notes=$11 WHERE id=$12`,
+             score=$6, winner_id=$7, loser_id=$8, video_url=$9, is_title_match=$10, notes=$11 WHERE id=$12 RETURNING ${paidOn}`,
           [...vals, id],
         );
-        if (prev && (prev.winner_id !== winner || prev.loser_id !== loser)) await redoMatchChalk(tx, id, [winner, loser]);
+        if (JSON.stringify(before) !== JSON.stringify(after)) await redoMatchChalk(tx, id, [winner, loser]);
       } else {
         await tx.query(
           `INSERT INTO matches (event_id, played_on, arm, round, weight_class, score, winner_id, loser_id, video_url, is_title_match, notes)
@@ -291,10 +293,12 @@ export async function deleteMatch(form: FormData) {
   const key = guard(form);
   const db = await getDb();
   await db.transaction(async (tx) => {
-    await tx.query(`DELETE FROM matches WHERE id = $1`, [int(form, "match_id")]);
+    const id = int(form, "match_id");
+    await tx.query(`DELETE FROM chalk_tx WHERE ref = $1`, [`match-sm:${id}`]);
+    await tx.query(`DELETE FROM matches WHERE id = $1`, [id]);
     await recomputeElo(tx);
   });
-  done(key, "matches", "Match deleted.");
+  done(key, "matches", "Match deleted (and its Chalk).");
 }
 
 /* ─────────── Events ─────────── */

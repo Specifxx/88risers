@@ -75,7 +75,7 @@ export async function awardResultsChalk(db: Db, pullerId: number) {
   return n;
 }
 
-/** After a match's pullers or winner are corrected: takes back its Chalk and pays both pullers afresh. */
+/** After a match is corrected: takes back its Chalk and pays both pullers afresh. */
 export async function redoMatchChalk(db: Db, matchId: number, pullers: number[]) {
   await db.query(`DELETE FROM chalk_tx WHERE ref = $1`, [`match-sm:${matchId}`]);
   for (const id of pullers) await awardResultsChalk(db, id);

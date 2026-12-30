@@ -60,7 +60,7 @@ Only admins can see phone numbers. A registration photo stays private until you 
 
 ## Run the site on your computer
 
-You need Node 22.6 or later.
+You need Node 22.9 or later.
 
 1. Install the packages with `npm install`.
 2. Start the site with `npm run dev`.
