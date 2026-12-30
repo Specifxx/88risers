@@ -11,6 +11,7 @@ import { getClubStats, listEvents, listPullers, listRecentMatches, listReels, li
 import { prettyPhone } from "@/lib/phone";
 import { fmtShortDate, toSydneyInput } from "@/lib/schedule";
 import { mailStatus } from "@/lib/mail";
+import { SMS_FOOTER, SMS_MAX, type SmsStatus, recentTexts, smsProblem } from "@/lib/sms";
 import { type AdminAccount, type AdminRedemption, STORE, adminAccounts, adminRedemptions, itemById } from "@/lib/coins";
 import { type Giveaway, getGiveaway } from "@/lib/giveaway";
 import { type CompResult, allResults, placeLabel } from "@/lib/results";
@@ -81,9 +82,12 @@ import {
   movePhotos,
   importOldDatabase,
 } from "./actions";
+import { SmsComposer } from "./SmsComposer";
 import { ConfirmButton, CopyButton, ImageInput } from "./ui";
 
 export const dynamic = "force-dynamic";
+// Texting the whole list happens inside one server action.
+export const maxDuration = 300;
 
 export const metadata: Metadata = {
   title: "HQ",
@@ -93,6 +97,7 @@ export const metadata: Metadata = {
 
 const TABS = [
   ["registrations", "Registrations"],
+  ["texts", "Texts"],
   ["pullers", "Pullers"],
   ["matches", "Matches"],
   ["events", "Events"],
@@ -229,6 +234,8 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
         {tab === "registrations" ? (
           <Registrations regs={regs} k={k} base={base} filter={filter} nextId={stats.next_id} waived={await safe("Waivers", signedWaiverPhones(), new Set<string>())} />
         ) : null}
+        {tab === "texts" ? <Texts regs={regs} k={k} to={typeof sp.to === "string" ? Number(sp.to) : null} /> : null}
+        {tab === "texts" ? await guarded("Text history", () => TextHistory()) : null}
         {tab === "waivers" ? await guarded("Waivers", () => Waivers({ q: typeof sp.q === "string" ? sp.q : "", base })) : null}
         {tab === "pullers" ? <Pullers pullers={pullers} accts={accts} results={results} k={k} nextId={stats.next_id} /> : null}
         {tab === "matches" ? <Matches matches={matches} pullers={pullers} events={events} k={k} /> : null}
@@ -252,6 +259,78 @@ export default async function AdminPage({ params, searchParams }: PageProps<"/ad
   );
 }
 
+/* ─────────── Texts ─────────── */
+
+const canText = (r: { sms_consent: boolean; status: string }) => r.sms_consent && r.status !== "archived";
+
+function Texts({ regs, k, to }: { regs: Awaited<ReturnType<typeof listRegistrations>>; k: string; to: number | null }) {
+  const people = regs
+    .filter(canText)
+    .map((r) => ({ id: r.id, name: r.name, phone: prettyPhone(r.phone), tag: r.status === "puller" ? `Riser ${formatId(r.puller_id!)}` : r.status }));
+  const optedOut = regs.filter((r) => !r.sms_consent && r.status !== "archived").length;
+  const problem = smsProblem();
+  return (
+    <>
+      <div className="admin-head">
+        <div>
+          <h1>Texts</h1>
+          <p className="muted">
+            Text people who registered, from the club number{problem ? "" : ` (${prettyPhone(process.env.TWILIO_FROM!.trim())})`}. Archived people
+            are left out{optedOut ? `, and so are ${optedOut} who opted out` : ""}. Replies show in Twilio, not here.
+          </p>
+        </div>
+      </div>
+      {problem ? (
+        <div className="flash bad">
+          <b>Texting isn&apos;t set up yet.</b> {problem}
+        </div>
+      ) : null}
+      <SmsComposer k={k} people={people} initial={to ? [to] : []} footer={SMS_FOOTER} max={SMS_MAX} ready={!problem} />
+    </>
+  );
+}
+
+const SMS_LABEL: Record<SmsStatus, string> = {
+  sent: "handed to Twilio",
+  failed: "failed",
+  stopped: "opted out",
+  unsure: "unconfirmed, check Twilio",
+  sending: "still sending or cut off, check Twilio",
+};
+
+async function TextHistory() {
+  const sends = await recentTexts(await getDb());
+  return (
+    <>
+      <h2 className="panel-title" style={{ marginTop: 40 }}>Last 20 sends</h2>
+      {sends.length ? null : <p className="muted">Nothing sent yet.</p>}
+      <div className="admin-rows">
+        {sends.map((s) => (
+          <details className="admin-row" key={s.id}>
+            <summary>
+              <b>{s.body.length > 60 ? `${s.body.slice(0, 60)}…` : s.body}</b>
+              <span className="muted">
+                {fmtWhen(s.at)} · {s.people.filter((p) => p.status === "sent").length} of {s.people.length} handed to Twilio
+              </span>
+            </summary>
+            <div style={{ padding: "0 18px" }}>
+              <p style={{ whiteSpace: "pre-wrap" }}>{s.body}</p>
+              <ul className="muted" style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                {s.people.map((p, i) => (
+                  <li key={i}>
+                    {p.name}: {SMS_LABEL[p.status]}
+                    {p.error ? ` (${p.error})` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /* ─────────── Registrations ─────────── */
 
 function Registrations({
@@ -270,7 +349,8 @@ function Registrations({
   waived: Set<string>;
 }) {
   const shown = regs.filter((r) => (filter === "all" ? true : filter === "active" ? r.status !== "archived" : r.status === filter));
-  const textable = regs.filter((r) => r.sms_consent && r.status !== "archived");
+  const textable = regs.filter(canText);
+  const clubSms = !smsProblem();
   return (
     <>
       <div className="admin-head">
@@ -355,7 +435,7 @@ function Registrations({
                 </div>
                 <div className="reg-meta">
                   <a href={`tel:${r.phone}`}>{prettyPhone(r.phone)}</a>
-                  <a href={`sms:${r.phone}`}>Text</a>
+                  {!r.sms_consent ? <span>Opted out of texts</span> : clubSms && canText(r) ? <Link href={`${base}?tab=texts&to=${r.id}`}>Text</Link> : <a href={`sms:${r.phone}`}>Text</a>}
                   {r.instagram ? (
                     <a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">
                       @{r.instagram}

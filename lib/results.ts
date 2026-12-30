@@ -43,8 +43,17 @@ export async function awardResultsChalk(db: Db, pullerId: number) {
   if (!p) return 0;
   // linked: anything the Riser profile was holding moves to the account first
   if (p.account_id) await claimRiserChalk(db, pullerId, p.account_id);
-  const give = (season: number, amount: number, label: string, ref: string) =>
-    p.account_id ? awardChalk(db, p.account_id, season, amount, label, ref) : awardRiserChalk(db, pullerId, season, amount, label, ref);
+  const give = async (season: number, amount: number, label: string, ref: string) => {
+    if (p.account_id) return awardChalk(db, p.account_id, season, amount, label, ref);
+    // Unlinked after being paid: the old account keeps that Chalk, so don't pay the Riser again.
+    // Both pullers in a match share a ref; the first word ("Won" or "Pulled") tells them apart.
+    const [paid] = await db.query(
+      `SELECT 1 FROM chalk_tx WHERE ref = $2 AND account_id IS NOT NULL
+         AND (puller_id = $1 OR (puller_id IS NULL AND split_part(reason, ' ', 1) = split_part($3, ' ', 1)))`,
+      [pullerId, ref, label],
+    );
+    return paid ? false : awardRiserChalk(db, pullerId, season, amount, label, ref);
+  };
   const rows = await db.query<CompResult>(`SELECT ${COLS} FROM comp_results WHERE puller_id = $1 AND place BETWEEN 1 AND 3`, [pullerId]);
   let n = 0;
   for (const r of rows) {
@@ -64,4 +73,10 @@ export async function awardResultsChalk(db: Db, pullerId: number) {
     if (await give(m.played_on ? seasonOf(m.played_on) : currentSeason(), amount, label, `match-sm:${m.id}`)) n++;
   }
   return n;
+}
+
+/** After a match is corrected: takes back its Chalk and pays both pullers afresh. */
+export async function redoMatchChalk(db: Db, matchId: number, pullers: number[]) {
+  await db.query(`DELETE FROM chalk_tx WHERE ref = $1`, [`match-sm:${matchId}`]);
+  for (const id of pullers) await awardResultsChalk(db, id);
 }

@@ -486,6 +486,19 @@ CREATE TABLE IF NOT EXISTS meet_notes (
 CREATE INDEX IF NOT EXISTS meet_notes_recent_idx ON meet_notes (created_at DESC);
 CREATE INDEX IF NOT EXISTS meet_notes_ip_idx ON meet_notes (ip_hash, created_at);
 
+-- Texts sent from the admin Texts tab: one row per person per send, saved before Twilio is asked to send it.
+-- status: sending → sent/failed/stopped/unsure. Goes when the registration is deleted.
+CREATE TABLE IF NOT EXISTS sms_log (
+  send_id          uuid NOT NULL,
+  registration_id  integer NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+  body             text NOT NULL,
+  status           text NOT NULL DEFAULT 'sending',
+  error            text,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (send_id, registration_id)
+);
+CREATE INDEX IF NOT EXISTS sms_log_person_idx ON sms_log (registration_id, created_at);
+
 CREATE INDEX IF NOT EXISTS matches_winner_idx ON matches (winner_id);
 CREATE INDEX IF NOT EXISTS matches_loser_idx ON matches (loser_id);
 CREATE INDEX IF NOT EXISTS matches_event_idx ON matches (event_id);
@@ -520,7 +533,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v77";
+const MIGRATION_MARKER = "founders_v78";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [
@@ -555,6 +568,38 @@ async function migrate(db: Db) {
           [id, name, title, card],
         );
       }
+      // Starter content: new databases only. Setup reruns on every marker bump, so out here it would bring back what an admin removed.
+      // Founder nicknames. Keeps a nickname an admin already set.
+      await tx.query(
+        `UPDATE pullers SET nickname = $2 WHERE id = $1 AND name ILIKE $3 AND is_founder AND coalesce(nickname, '') = ''`,
+        [5, "Kelvinator", "Kelvin%"],
+      );
+      for (const [i, code] of TV_SEED.entries()) {
+        await tx.query(
+          `INSERT INTO tv_reels (url, title, sort_order)
+           SELECT $1, $2, $3 WHERE NOT EXISTS (SELECT 1 FROM tv_reels WHERE url LIKE $4)`,
+          [`https://www.instagram.com/reel/${code}/`, `Episode ${String(i + 1).padStart(2, "0")}`, i + 1, `%/${code}/%`],
+        );
+      }
+      // November Supermatch: Bhavya (#004) vs Harry (#001). Voting closes at the match; editable in admin.
+      await tx.query(
+        `INSERT INTO supermatches (slug, title, blurb, a_id, b_id, closes_at, reward, arm)
+         SELECT $1, $2, $3, 4, 1, $4, 88, 'left'
+         WHERE EXISTS (SELECT 1 FROM pullers WHERE id = 4) AND EXISTS (SELECT 1 FROM pullers WHERE id = 1)
+         ON CONFLICT (slug) DO NOTHING`,
+        [
+          "november-2026",
+          "November Supermatch",
+          "Silver medallist Bhavya takes on 70kg champion Harry. Two founders, one table, bragging rights for the year.",
+          "2026-11-29T18:00:00+11:00",
+        ],
+      );
+      // Harry's 2025 Australian Nationals 70kg left arm win, featured on his profile.
+      await tx.query(
+        `UPDATE pullers SET highlight_url = '/video/harry-70kg-left-2025.mp4',
+           highlight_title = '70kg Left Arm Champion · 2025 Australian Nationals'
+         WHERE id = 1 AND name ILIKE 'harry%' AND highlight_url IS NULL`,
+      );
     } else {
       // Databases seeded by the first release: move founders to their real numbers.
       // Matches follow via ON UPDATE CASCADE. Rows an admin already renamed are left alone.
@@ -562,48 +607,11 @@ async function migrate(db: Db) {
       const [renumbered] = await tx.query(`SELECT 1 FROM meta WHERE key = 'founders_v2'`);
       if (!renumbered) await renumberFounders(tx);
     }
-    // Kelvin's champion card (added after launch). Keeps a title an admin already set.
-    await tx.query(
-      `UPDATE pullers SET card_url = $2, title = coalesce(title, $3) WHERE id = $1 AND name ILIKE $4 AND is_founder
-       AND (card_url IS NULL OR card_url LIKE '/founders/%')`,
-      [5, "/founders/kelvin.jpg", "85kg+ Bushy's Amateur 2nd Place", "Kelvin%"],
-    );
-    // Luie's card, celebrating his Supermatch #1 win. Keeps a title or card an admin already set.
-    await tx.query(
-      `UPDATE pullers SET card_url = $2, title = coalesce(title, $3) WHERE id = $1 AND name ILIKE $4
-       AND (card_url IS NULL OR card_url LIKE '/founders/%')`,
-      [7, "/founders/luie-2.jpg", "88Risers Supermatch #1 Winner", "Luie%"],
-    );
     // Phillip's new card (the old file was removed). Leaves a card an admin uploaded alone.
     await tx.query(`UPDATE pullers SET card_url = $1 WHERE card_url = $2`, [
       "/founders/phillip.jpg",
       "/founders/philip.jpg",
     ]);
-    // Founder nicknames. Keeps a nickname an admin already set.
-    await tx.query(
-      `UPDATE pullers SET nickname = $2 WHERE id = $1 AND name ILIKE $3 AND is_founder AND coalesce(nickname, '') = ''`,
-      [5, "Kelvinator", "Kelvin%"],
-    );
-    for (const [i, code] of TV_SEED.entries()) {
-      await tx.query(
-        `INSERT INTO tv_reels (url, title, sort_order)
-         SELECT $1, $2, $3 WHERE NOT EXISTS (SELECT 1 FROM tv_reels WHERE url LIKE $4)`,
-        [`https://www.instagram.com/reel/${code}/`, `Episode ${String(i + 1).padStart(2, "0")}`, i + 1, `%/${code}/%`],
-      );
-    }
-    // November Supermatch: Bhavya (#004) vs Harry (#001). Voting closes at the match; editable in admin.
-    await tx.query(
-      `INSERT INTO supermatches (slug, title, blurb, a_id, b_id, closes_at, reward, arm)
-       SELECT $1, $2, $3, 4, 1, $4, 88, 'left'
-       WHERE EXISTS (SELECT 1 FROM pullers WHERE id = 4) AND EXISTS (SELECT 1 FROM pullers WHERE id = 1)
-       ON CONFLICT (slug) DO NOTHING`,
-      [
-        "november-2026",
-        "November Supermatch",
-        "Silver medallist Bhavya takes on 70kg champion Harry. Two founders, one table, bragging rights for the year.",
-        "2026-11-29T18:00:00+11:00",
-      ],
-    );
     // Bets placed before odds were locked: replay each match in betting order and give every
     // bet the price it would have been shown (the first bet on a match gets 2.00×).
     const unpriced = await tx.query<{ match_id: number }>(`SELECT DISTINCT p.match_id FROM predictions p JOIN supermatches m ON m.id = p.match_id
@@ -867,12 +875,6 @@ async function migrate(db: Db) {
         );
       await tx.query(`INSERT INTO meta (key, value) VALUES ('event_2026_12_06', now()::text)`);
     }
-    // Harry's 2025 Australian Nationals 70kg left arm win, featured on his profile.
-    await tx.query(
-      `UPDATE pullers SET highlight_url = '/video/harry-70kg-left-2025.mp4',
-         highlight_title = '70kg Left Arm Champion · 2025 Australian Nationals'
-       WHERE id = 1 AND name ILIKE 'harry%' AND highlight_url IS NULL`,
-    );
     // Oz's photo is a two-person selfie: centre crops on Oz (the person on the left).
     await tx.query(
       `UPDATE pullers SET photo_url = split_part(photo_url, '#', 1) || '#focus=4,38'

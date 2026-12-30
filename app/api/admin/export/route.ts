@@ -11,9 +11,9 @@ const cell = (v: unknown) => {
 export async function GET(req: Request) {
   if (!isAdminKey(new URL(req.url).searchParams.get("k"))) return new Response("Not found", { status: 404 });
   const rows = await listRegistrations();
-  const header = ["name", "phone", "instagram", "status", "riser_id", "registered_at"];
+  const header = ["name", "phone", "instagram", "status", "riser_id", "registered_at", "ok_to_text"];
   const lines = rows.map((r) =>
-    [r.name, r.phone, r.instagram, r.status, r.puller_id, r.created_at.toISOString()].map(cell).join(","),
+    [r.name, r.phone, r.instagram, r.status, r.puller_id, r.created_at.toISOString(), r.sms_consent && r.status !== "archived" ? "yes" : "no"].map(cell).join(","),
   );
   return new Response([header.join(","), ...lines].join("\n"), {
     headers: {

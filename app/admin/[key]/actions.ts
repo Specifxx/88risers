@@ -11,11 +11,12 @@ import { deletePhotos, movePhotosToBlob, savePhoto, photoUrl } from "@/lib/photo
 import { cleanUpStorage, deletePhotoIfUnused, fmtBytes } from "@/lib/storage";
 import { fromSydneyInput } from "@/lib/schedule";
 import { setGiveawayDrawAt } from "@/lib/giveaway";
-import { awardResultsChalk } from "@/lib/results";
+import { awardResultsChalk, redoMatchChalk } from "@/lib/results";
 import { CHALK, awardChalk, currentSeason, meetLabel, newMeetCode, recordCheckin, saveChalkSettings, seasonOf, sydneyToday } from "@/lib/chalk";
 import { liveEmbed, videoEmbed } from "@/lib/video";
 import { saveLiveSettings } from "@/lib/tv";
 import { mailConfigured, mailStatus, sendClubMail } from "@/lib/mail";
+import { SMS_MAX, type TextReport, smsProblem, textPeople } from "@/lib/sms";
 import { createResetToken, hashPassword } from "@/lib/auth";
 import { grant, itemById } from "@/lib/coins";
 import { fmtOdds, oddsOf, payoutAt } from "@/lib/odds";
@@ -131,6 +132,27 @@ export async function deleteRegistration(form: FormData) {
   done(key, "registrations", "Registration deleted.");
 }
 
+/* ─────────── Texts ─────────── */
+
+export async function textRegistrations(key: string, ids: number[], text: string): Promise<TextReport> {
+  assertAdmin(key);
+  if (!Array.isArray(ids) || !ids.every(Number.isInteger) || typeof text !== "string") throw new Error("Bad request");
+  const none = (error: string): TextReport => ({ sent: 0, problems: [], retry: ids, error });
+  const message = text.trim();
+  const problem = smsProblem();
+  if (problem) return none(problem);
+  if (!message || message.length > SMS_MAX) return none(`Write a message of up to ${SMS_MAX} characters.`);
+  let db: Db;
+  try {
+    db = await getDb();
+  } catch (err) {
+    return none(friendly(err));
+  }
+  const report = await textPeople(db, ids, message);
+  revalidatePath("/admin/[key]", "page");
+  return report;
+}
+
 /* ─────────── Pullers ─────────── */
 
 export async function savePuller(form: FormData) {
@@ -243,11 +265,15 @@ export async function saveMatch(form: FormData) {
         str(form, "notes"),
       ];
       if (id) {
-        await tx.query(
+        // the details that decide a supermatch's Chalk
+        const paidOn = `winner_id, loser_id, round, played_on::text AS played_on`;
+        const before = await tx.query(`SELECT ${paidOn} FROM matches WHERE id = $1 FOR UPDATE`, [id]);
+        const after = await tx.query(
           `UPDATE matches SET event_id=$1, played_on=coalesce($2::date, played_on), arm=$3, round=$4, weight_class=$5,
-             score=$6, winner_id=$7, loser_id=$8, video_url=$9, is_title_match=$10, notes=$11 WHERE id=$12`,
+             score=$6, winner_id=$7, loser_id=$8, video_url=$9, is_title_match=$10, notes=$11 WHERE id=$12 RETURNING ${paidOn}`,
           [...vals, id],
         );
+        if (JSON.stringify(before) !== JSON.stringify(after)) await redoMatchChalk(tx, id, [winner, loser]);
       } else {
         await tx.query(
           `INSERT INTO matches (event_id, played_on, arm, round, weight_class, score, winner_id, loser_id, video_url, is_title_match, notes)
@@ -267,10 +293,12 @@ export async function deleteMatch(form: FormData) {
   const key = guard(form);
   const db = await getDb();
   await db.transaction(async (tx) => {
-    await tx.query(`DELETE FROM matches WHERE id = $1`, [int(form, "match_id")]);
+    const id = int(form, "match_id");
+    await tx.query(`DELETE FROM chalk_tx WHERE ref = $1`, [`match-sm:${id}`]);
+    await tx.query(`DELETE FROM matches WHERE id = $1`, [id]);
     await recomputeElo(tx);
   });
-  done(key, "matches", "Match deleted.");
+  done(key, "matches", "Match deleted (and its Chalk).");
 }
 
 /* ─────────── Events ─────────── */
