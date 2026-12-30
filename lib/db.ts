@@ -486,6 +486,19 @@ CREATE TABLE IF NOT EXISTS meet_notes (
 CREATE INDEX IF NOT EXISTS meet_notes_recent_idx ON meet_notes (created_at DESC);
 CREATE INDEX IF NOT EXISTS meet_notes_ip_idx ON meet_notes (ip_hash, created_at);
 
+-- Texts sent from the admin Texts tab: one row per person per send, saved before Twilio is asked to send it.
+-- status: sending → sent/failed/stopped/unsure. Goes when the registration is deleted.
+CREATE TABLE IF NOT EXISTS sms_log (
+  send_id          uuid NOT NULL,
+  registration_id  integer NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,
+  body             text NOT NULL,
+  status           text NOT NULL DEFAULT 'sending',
+  error            text,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (send_id, registration_id)
+);
+CREATE INDEX IF NOT EXISTS sms_log_person_idx ON sms_log (registration_id, created_at);
+
 CREATE INDEX IF NOT EXISTS matches_winner_idx ON matches (winner_id);
 CREATE INDEX IF NOT EXISTS matches_loser_idx ON matches (loser_id);
 CREATE INDEX IF NOT EXISTS matches_event_idx ON matches (event_id);
@@ -520,7 +533,7 @@ const FOUNDER_RENUMBER: Array<[number, string, number, string]> = [
 const TV_SEED = ["DdbKrJFB7cB", "Dd0Nzb6h_SC", "DeA5EcEBkFc", "DeLgi4JThHG", "DeXuPBfvS9-"];
 
 // Never reuse a marker: founders_v69 is already recorded in databases that ran it.
-const MIGRATION_MARKER = "founders_v77";
+const MIGRATION_MARKER = "founders_v78";
 
 /** [meta key, account handle, account name, Riser #, Riser name] for one-off account links. */
 const ACCOUNT_LINKS: Array<[string, string, string, number, string]> = [

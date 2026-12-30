@@ -10,7 +10,7 @@
     "test": "node --conditions=react-server --experimental-strip-types --test lib/sms.test.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.6"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.9",

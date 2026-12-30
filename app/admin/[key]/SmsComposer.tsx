@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { type TextReport, textRegistrations } from "./actions";
+import type { TextReport } from "@/lib/sms";
+import { textRegistrations } from "./actions";
 
 export interface SmsPerson {
   id: number;
@@ -25,13 +26,13 @@ export function SmsComposer({ k, people, initial, footer, max, ready }: { k: str
       try {
         r = await textRegistrations(k, ids, text);
       } catch {
-        r = { sent: 0, problems: [], retry: ids, error: "Lost contact with the site, so some texts may have gone out. Check the message log in Twilio before sending again." };
+        r = { sent: 0, problems: [], retry: [], error: "Lost contact with the site, so some texts may have gone out. Refresh the page and check the history below. Sending the same message again skips anyone it may have reached." };
       }
       start(() => {
         setReport(r);
-        // leave only the people it's safe to try again, with the message still there
+        // leave only the people who definitely weren't texted, with the message still there
         setPicked(new Set(r.retry));
-        if (!r.retry.length) setText("");
+        if (!r.retry.length && !r.error) setText("");
       });
     });
   };
