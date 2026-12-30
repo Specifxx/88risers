@@ -435,7 +435,7 @@ function Registrations({
                 </div>
                 <div className="reg-meta">
                   <a href={`tel:${r.phone}`}>{prettyPhone(r.phone)}</a>
-                  {clubSms && canText(r) ? <Link href={`${base}?tab=texts&to=${r.id}`}>Text</Link> : <a href={`sms:${r.phone}`}>Text</a>}
+                  {!r.sms_consent ? <span>Opted out of texts</span> : clubSms && canText(r) ? <Link href={`${base}?tab=texts&to=${r.id}`}>Text</Link> : <a href={`sms:${r.phone}`}>Text</a>}
                   {r.instagram ? (
                     <a href={`https://www.instagram.com/${r.instagram}/`} target="_blank" rel="noreferrer">
                       @{r.instagram}
